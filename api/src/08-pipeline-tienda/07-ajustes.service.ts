@@ -49,6 +49,7 @@ async function semillaValida(semilla: number | null): Promise<void> {
 /**
  * Guarda la identidad editable. El servidor deriva WhatsApp (y su enlace en las redes) del
  * teléfono principal; los documentos ya emitidos conservan su propia copia del emisor (§3.2).
+ * También guarda los textos de la página «Nosotros» del store (acerca de, misión, visión y valores).
  */
 export async function actualizar(entrada: AjustesIdentidad): Promise<AjustesIdentidadDto> {
   const actual = aIdentidad(await configuracionExistente())
@@ -61,6 +62,10 @@ export async function actualizar(entrada: AjustesIdentidad): Promise<AjustesIden
     whatsapp,
     redes: { ...actual.redes, whatsapp: `https://wa.me/${whatsapp}` },
     direccion: entrada.direccion,
+    acercaDe: entrada.acercaDe,
+    mision: entrada.mision,
+    vision: entrada.vision,
+    valores: entrada.valores,
     ...entrada.emisor,
     semillaFactura: entrada.semillaFactura,
   })

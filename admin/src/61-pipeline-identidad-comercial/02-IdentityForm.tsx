@@ -3,10 +3,14 @@ import { tracer } from '@/00-trazabilidad'
 import { useIdentityForm } from './05-useIdentityForm'
 import { CommercialFields, InvoiceNumberingFields, TaxpayerFields } from './03-IdentityFields'
 import { IdentityPreview } from './04-IdentityPreview'
+import { AboutFields } from './06-AboutFields'
 
 const t = tracer('IdentityForm', 'src/61-pipeline-identidad-comercial/02-IdentityForm.tsx')
 
-/** Identidad del emisor: formulario (2/3) + vista previa de cómo se imprime en los documentos (1/3). */
+/**
+ * Identidad del emisor: formulario (2/3) + vista previa de cómo se imprime en los documentos (1/3).
+ * La sección 4 edita la página «Nosotros» del store (no se imprime en documentos).
+ */
 export function IdentityForm() {
   const f = useIdentityForm()
 
@@ -18,16 +22,17 @@ export function IdentityForm() {
             <CommercialFields f={f} />
             <TaxpayerFields f={f} />
             <InvoiceNumberingFields f={f} />
+            <AboutFields f={f} />
           </fieldset>
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <p className="text-[11px] text-slate-400">
               <i className="fa-solid fa-circle-info mr-1" aria-hidden="true" />
-              Aplica a los próximos documentos; los ya emitidos conservan sus datos.
+              Los datos del emisor aplican a los próximos documentos; los ya emitidos conservan los suyos.
             </p>
             {f.canEdit ? (
               <Button type="submit" isLoading={f.isLoading} {...t('settings.identity.save')}>
-                Guardar datos del emisor
+                Guardar cambios
               </Button>
             ) : (
               <span className="text-xs text-slate-400">Necesitas el permiso «Editar configuración» para modificar estos datos</span>

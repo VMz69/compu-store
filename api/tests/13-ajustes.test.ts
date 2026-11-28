@@ -17,6 +17,10 @@ const VALIDO = {
   correo: 'Ventas@Prueba.COM',
   telefonos: ['7777-1234', '2222-3333'],
   direccion: 'Calle de prueba 123, Cojutepeque, Cuscatlán.',
+  acercaDe: '  Texto de prueba para la sección Acerca de del store.  ',
+  mision: 'Misión de prueba con más de veinte caracteres.',
+  vision: 'Visión de prueba con más de veinte caracteres.',
+  valores: ['  Garantía  ', 'Asesoría', 'Precios justos'],
   emisor: {
     razonSocial: 'compu prueba sa de cv',
     nit: '0614-250318-102-3',
@@ -77,6 +81,10 @@ describe('PUT /admin/ajustes/identidad', () => {
       telefonos: ['7777-1234', '2222-3333'],
       whatsapp: '50377771234',
       direccion: VALIDO.direccion,
+      acercaDe: 'Texto de prueba para la sección Acerca de del store.',
+      mision: VALIDO.mision,
+      vision: VALIDO.vision,
+      valores: ['Garantía', 'Asesoría', 'Precios justos'],
       emisor: { ...VALIDO.emisor, razonSocial: 'COMPU PRUEBA SA DE CV' },
       semillaFactura: VALIDO.semillaFactura,
     })
@@ -89,7 +97,16 @@ describe('PUT /admin/ajustes/identidad', () => {
   it('el cambio se refleja en la identidad pública, sin exponer el emisor', async () => {
     const res = await request(app).get('/api/v1/tienda/identidad')
     expect(res.status).toBe(200)
-    expect(res.body.data).toMatchObject({ nombre: 'CompuStore Prueba', telefonos: ['7777-1234', '2222-3333'], whatsapp: '50377771234' })
+    expect(res.body.data).toMatchObject({
+      nombre: 'CompuStore Prueba',
+      telefonos: ['7777-1234', '2222-3333'],
+      whatsapp: '50377771234',
+      // Página «Nosotros» del store.
+      acercaDe: 'Texto de prueba para la sección Acerca de del store.',
+      mision: VALIDO.mision,
+      vision: VALIDO.vision,
+      valores: ['Garantía', 'Asesoría', 'Precios justos'],
+    })
     expect(res.body.data).not.toHaveProperty('emisor')
     expect(res.body.data).not.toHaveProperty('semillaFactura')
   })
@@ -123,6 +140,15 @@ describe('PUT /admin/ajustes/identidad', () => {
     ['semilla 0', { semillaFactura: 0 }],
     ['semilla de 7 dígitos', { semillaFactura: 1_000_000 }],
     ['semilla decimal', { semillaFactura: 12.5 }],
+    ['acerca de corto', { acercaDe: 'corto' }],
+    ['acerca de de 601 caracteres', { acercaDe: 'a'.repeat(601) }],
+    ['misión corta', { mision: 'corta' }],
+    ['visión de 501 caracteres', { vision: 'v'.repeat(501) }],
+    ['sin valores', { valores: [] }],
+    ['nueve valores', { valores: Array.from({ length: 9 }, (_, i) => `Valor ${i + 1}`) }],
+    ['valor corto', { valores: ['ok'] }],
+    ['valores repetidos', { valores: ['Garantía', 'garantía '] }],
+    ['sin misión', { mision: undefined }],
   ])('400 con %s', async (_caso, cambio) => {
     const res = await request(app).put(URL).set(auth).send({ ...VALIDO, ...cambio })
     expect(res.status).toBe(400)

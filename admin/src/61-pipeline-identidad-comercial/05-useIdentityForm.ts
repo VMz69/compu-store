@@ -2,11 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { ensurePermission, usePermission } from '@/00-director-acceso'
 import { useFormState } from '@/77-pipeline-edicion-formularios/03-useFormState'
 import { toast } from '@/76-pipeline-avisos-globales/02-toast.store'
-import { ESTABLISHMENT_TYPES, formatInvoiceNumber, nextInvoiceNumber, toWhatsappNumber, validateIdentity, type IdentityValues } from '../62-pipeline-parametros-emisor/03-identity'
+import { ABOUT_LIMITS, ESTABLISHMENT_TYPES, formatInvoiceNumber, nextInvoiceNumber, parseValues, toWhatsappNumber, validateIdentity, type IdentityValues } from '../62-pipeline-parametros-emisor/03-identity'
 import { useLastInvoiceNumber } from '../62-pipeline-parametros-emisor/04-invoiceNumberPort'
 import { useSettingsStore } from '../62-pipeline-parametros-emisor/02-store'
 
-/** Formulario de identidad del emisor: datos comerciales + datos del contribuyente (DTE). */
+/** Formulario de identidad: datos comerciales, contribuyente (DTE), numeración y página «Nosotros» del store. */
 export function useIdentityForm() {
   const settings = useSettingsStore((s) => s.settings)
   const updateSettings = useSettingsStore((s) => s.updateSettings)
@@ -27,6 +27,10 @@ export function useIdentityForm() {
     establishmentType: settings.establishmentType,
     // Si la semilla ya quedó atrás (se emitieron facturas), el campo arranca vacío.
     invoiceSeed: settings.invoiceSeed && (lastIssued === null || settings.invoiceSeed > lastIssued) ? String(settings.invoiceSeed) : '',
+    about: settings.about,
+    mission: settings.mission,
+    vision: settings.vision,
+    values: settings.values.join('\n'),
   })
   const errors = submitted ? validateIdentity(values, lastIssued) : {}
   const next = nextInvoiceNumber(values.invoiceSeed, lastIssued)
@@ -36,25 +40,36 @@ export function useIdentityForm() {
     setSubmitted(true)
     if (Object.keys(validateIdentity(values, lastIssued)).length > 0) return toast('Revisa los datos marcados.', 'warning')
     if (!ensurePermission('canEditSettings', 'No tienes permiso para editar la configuración')) return
+    const emitter = {
+      name: values.name.trim(),
+      email: values.email.trim().toLowerCase(),
+      address: values.address.trim(),
+      phones: [values.phone.trim(), values.phone2.trim()].filter(Boolean),
+      legalName: values.legalName.trim().toUpperCase(),
+      nit: values.nit.trim(),
+      nrc: values.nrc.trim(),
+      economicActivity: values.economicActivity.trim(),
+      establishmentType: values.establishmentType,
+      invoiceSeed: values.invoiceSeed.trim() ? Number(values.invoiceSeed.trim()) : null,
+    }
+    // El aviso de «próximos documentos» solo aplica si cambió algo que se imprime en ellos.
+    const emitterChanged = (Object.keys(emitter) as (keyof typeof emitter)[]).some(
+      (key) => JSON.stringify(emitter[key]) !== JSON.stringify(settings[key]),
+    )
     try {
       await updateSettings({
-        name: values.name.trim(),
-        email: values.email.trim().toLowerCase(),
-        address: values.address.trim(),
-        phones: [values.phone.trim(), values.phone2.trim()].filter(Boolean),
+        ...emitter,
         whatsappNumber: toWhatsappNumber(values.phone),
-        legalName: values.legalName.trim().toUpperCase(),
-        nit: values.nit.trim(),
-        nrc: values.nrc.trim(),
-        economicActivity: values.economicActivity.trim(),
-        establishmentType: values.establishmentType,
-        invoiceSeed: values.invoiceSeed.trim() ? Number(values.invoiceSeed.trim()) : null,
+        about: values.about.trim(),
+        mission: values.mission.trim(),
+        vision: values.vision.trim(),
+        values: parseValues(values.values),
       })
     } catch (error) {
       // L10: el servidor valida; su mensaje se muestra y el formulario conserva lo escrito.
-      return toast(error instanceof Error ? error.message : 'No se pudieron guardar los datos del emisor.', 'danger')
+      return toast(error instanceof Error ? error.message : 'No se pudieron guardar los cambios.', 'danger')
     }
-    toast('Datos del emisor guardados · aplican a los próximos documentos', 'success')
+    toast(emitterChanged ? 'Cambios guardados · los datos del emisor aplican a los próximos documentos' : 'Cambios guardados', 'success')
   }
 
   /** Vista previa en vivo de cómo se imprime el emisor en cotizaciones y facturas. */
@@ -82,6 +97,12 @@ export function useIdentityForm() {
     invoicing: {
       lastIssued: lastIssued === null ? null : formatInvoiceNumber(lastIssued),
       next: next === null ? null : formatInvoiceNumber(next),
+    },
+    /** Página «Nosotros»: longitudes actuales para los contadores de la sección. */
+    about: {
+      limits: ABOUT_LIMITS,
+      lengths: { about: values.about.trim().length, mission: values.mission.trim().length, vision: values.vision.trim().length },
+      valueCount: parseValues(values.values).length,
     },
     /** IVA: normativa nacional, solo informativo aquí. */
     taxPercent: Math.round(settings.taxRate * 100),

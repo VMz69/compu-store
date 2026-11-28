@@ -33,7 +33,24 @@ const emisor = z.strictObject({
   tipoEstablecimiento: z.enum(TIPOS_ESTABLECIMIENTO, 'Selecciona el tipo de establecimiento.'),
 })
 
-/** Lo que edita Ajustes › Identidad. WhatsApp, redes, moneda e IVA no viajan desde el navegador. */
+const textoNosotros = (campo: string, max: number) =>
+  z.string().trim().min(20, `${campo}: mínimo 20 caracteres.`).max(max, `${campo}: máximo ${max} caracteres.`)
+
+/**
+ * Valores de la página «Nosotros» (pulido previo a L19): de 1 a 8, sin repetidos (sin distinguir
+ * mayúsculas), porque el store usa el texto como clave de la lista.
+ */
+const valores = z
+  .array(z.string().trim().min(3, 'Cada valor: mínimo 3 caracteres.').max(60, 'Cada valor: máximo 60 caracteres.'))
+  .min(1, 'Agrega al menos un valor.')
+  .max(8, 'Máximo 8 valores.')
+  .refine((lista) => new Set(lista.map((v) => v.toLowerCase())).size === lista.length, 'Hay valores repetidos.')
+
+/**
+ * Lo que edita Ajustes › Identidad. WhatsApp, redes, moneda e IVA no viajan desde el navegador.
+ * Desde el pulido previo a L19 incluye los textos de la página «Nosotros» del store
+ * (`acercaDe`, `mision`, `vision`, `valores`), que ya existían en la tabla y en la identidad pública.
+ */
 export const esquemaAjustesIdentidad = z.strictObject({
   nombre: z.string().trim().min(3, 'Ingresa el nombre comercial.').max(80, 'Máximo 80 caracteres.'),
   correo: z.string().trim().toLowerCase().max(254).email('Correo no válido.'),
@@ -43,6 +60,10 @@ export const esquemaAjustesIdentidad = z.strictObject({
     .trim()
     .min(10, 'Escribe la dirección completa (mín. 10 caracteres).')
     .max(255, 'Máximo 255 caracteres.'),
+  acercaDe: textoNosotros('Acerca de', 600),
+  mision: textoNosotros('Misión', 500),
+  vision: textoNosotros('Visión', 500),
+  valores,
   emisor,
   /** Próximo número de factura; null = continuar la secuencia. */
   semillaFactura: z.number().int('Número entero de 1 a 999999.').min(1, 'Número entero de 1 a 999999.').max(999_999, 'Número entero de 1 a 999999.').nullable(),

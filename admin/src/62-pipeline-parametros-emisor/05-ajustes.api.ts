@@ -5,6 +5,7 @@ import { STORE_CONFIG, type StoreSettings } from '@/85-pipeline-identificadores-
  * Adaptador de Ajustes › Identidad (L10): `/admin/ajustes/identidad` ↔ `StoreSettings` del admin.
  * El servidor valida, normaliza y deriva WhatsApp; aquí solo se traduce (D-14, D-19).
  * El IVA es normativo y sigue siendo la constante del admin (no viaja).
+ * Incluye los textos de la página «Nosotros» del store (acerca de, misión, visión y valores).
  */
 
 type Respuesta<T> = { data: T }
@@ -19,6 +20,10 @@ interface AjustesDto {
   whatsapp: string
   correo: string
   horario: string
+  acercaDe: string
+  mision: string
+  vision: string
+  valores: string[]
   moneda: { codigo: string; simbolo: string; locale: string }
   emisor: {
     razonSocial: string
@@ -43,6 +48,10 @@ const toSettings = (dto: AjustesDto): StoreSettings => ({
   currency: dto.moneda.codigo,
   currencySymbol: dto.moneda.simbolo,
   taxRate: STORE_CONFIG.taxRate,
+  about: dto.acercaDe,
+  mission: dto.mision,
+  vision: dto.vision,
+  values: dto.valores,
   legalName: dto.emisor.razonSocial,
   nit: dto.emisor.nit,
   nrc: dto.emisor.nrc,
@@ -56,6 +65,10 @@ const toAjustesDto = (s: StoreSettings) => ({
   correo: s.email,
   telefonos: s.phones,
   direccion: s.address,
+  acercaDe: s.about,
+  mision: s.mission,
+  vision: s.vision,
+  valores: s.values,
   emisor: {
     razonSocial: s.legalName,
     nit: s.nit,
