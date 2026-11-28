@@ -1,2 +1,7 @@
 allowBuilds:
+  '@firebase/util': false
   core-js: false
+  protobufjs: false
+overrides:
+  # Auditoría previa a L19: grpc-js llega vía firebase › firestore (no se usa en el admin); versión corregida.
+  '@grpc/grpc-js': ^1.13.6

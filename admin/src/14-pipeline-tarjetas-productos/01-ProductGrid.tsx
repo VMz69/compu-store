@@ -10,15 +10,18 @@ interface ProductGridProps {
   actions: ProductActions
 }
 
+/** Columnas según el ancho útil (container query), no del viewport: depende de la barra lateral. */
 export function ProductGrid({ items, actions }: ProductGridProps) {
   return (
-    <div
-      className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"
-      {...t('catalog.grid')}
-    >
-      {items.map((product) => (
-        <ProductCard key={product.id} product={product} actions={actions} />
-      ))}
+    <div className="@container">
+      <div
+        className="grid grid-cols-1 @xl:grid-cols-2 @3xl:grid-cols-3 @6xl:grid-cols-4 gap-4"
+        {...t('catalog.grid')}
+      >
+        {items.map((product) => (
+          <ProductCard key={product.id} product={product} actions={actions} />
+        ))}
+      </div>
     </div>
   )
 }

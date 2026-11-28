@@ -16,8 +16,10 @@ interface LiveSearchProps {
 /**
  * Buscador en tiempo real: filtra mientras se escribe, botón y Escape para limpiar,
  * y conteo de resultados. Las props extra (trazabilidad) van al <input>.
+ * Ancho por defecto según el contenedor más cercano (`ListToolbar`): completo si es angosto,
+ * 20rem desde `@4xl` y 24rem desde `@6xl`; sin contenedor, ancho completo.
  */
-export function LiveSearch({ value, onChange, onClear, placeholder, resultCount, wrapperClassName = 'w-full sm:w-80 xl:w-96', ...rest }: LiveSearchProps) {
+export function LiveSearch({ value, onChange, onClear, placeholder, resultCount, wrapperClassName = 'w-full @4xl:w-80 @6xl:w-96', ...rest }: LiveSearchProps) {
   const active = value.trim().length > 0
 
   return (

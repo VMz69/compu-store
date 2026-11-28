@@ -87,14 +87,14 @@ export function InvoiceNumberingFields({ f }: FieldsProps) {
         <Field label="Próximo número de factura" variant="caps" error={e.invoiceSeed} hint="Opcional · solo puede adelantar la numeración">
           <Input tone="muted" inputMode="numeric" maxLength={6} placeholder={invoicing.next ?? 'Ej. 015800'} invalid={Boolean(e.invoiceSeed)} {...bind('invoiceSeed')} {...t('settings.identity.invoice-seed')} />
         </Field>
-        <dl className="md:col-span-2 grid grid-cols-2 gap-3 text-xs" aria-live="polite">
+        <dl className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs" aria-live="polite">
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
             <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Último emitido</dt>
-            <dd className="font-black font-mono text-slate-700 dark:text-slate-200">{invoicing.lastIssued ?? '—'}</dd>
+            <dd className="font-black font-mono text-slate-700 dark:text-slate-200 break-all">{invoicing.lastIssued ?? '—'}</dd>
           </div>
           <div className="p-3 rounded-xl bg-brand-50/60 dark:bg-brand/10 border border-brand/20">
             <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Próxima factura</dt>
-            <dd className="font-black font-mono text-brand">{invoicing.next ?? '—'}</dd>
+            <dd className="font-black font-mono text-brand break-all">{invoicing.next ?? '—'}</dd>
           </div>
         </dl>
       </div>

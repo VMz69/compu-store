@@ -16,7 +16,7 @@ export function ChannelsPage() {
 
   return (
     <PageContainer spacing="space-y-6" {...t('settings.channels-page')}>
-      <BackLink to="/ajustes" label="Ajustes" {...t('settings.back')} />
+      <BackLink inPage to="/ajustes" label="Ajustes" {...t('settings.back')} />
       <section className="space-y-3" {...t('settings.channels')}>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>

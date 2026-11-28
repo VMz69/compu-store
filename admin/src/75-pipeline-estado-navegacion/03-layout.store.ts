@@ -6,6 +6,7 @@ interface LayoutState {
 }
 
 export const useLayoutStore = create<LayoutState>()((set) => ({
-  isSidebarOpen: true,
+  // Abierta desde 1024 px; en pantallas angostas arranca colapsada para no tapar la vista.
+  isSidebarOpen: typeof window === 'undefined' || window.matchMedia('(min-width: 1024px)').matches,
   toggleSidebar: () => set((s) => ({ isSidebarOpen: !s.isSidebarOpen })),
 }))

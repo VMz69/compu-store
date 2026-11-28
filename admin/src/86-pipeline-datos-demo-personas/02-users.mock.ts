@@ -1,12 +1,7 @@
 import { templateAccess } from '../06-pipeline-sesion-permisos/03-access'
 import type { User } from '../06-pipeline-sesion-permisos/05-types'
 
-/**
- * Contraseña inicial de todos los usuarios de prueba.
- * Solo se muestra en el login si VITE_SHOW_DEMO_CREDENTIALS=true.
- * Los hashes de abajo se calcularon con lib/password.ts (SHA-256 + sal).
- */
-export const DEMO_PASSWORD = 'Compu2026!'
+/** Los hashes de abajo se calcularon con lib/password.ts (SHA-256 + sal). */
 
 /** Sin foto: `UserAvatar` genera la imagen con las iniciales (shared/lib/initialsAvatar). */
 export const DEFAULT_AVATAR = ''
@@ -99,5 +94,9 @@ const SEED: SeedUser[] = [
   },
 ]
 
-/** Cada usuario arranca con los accesos de la plantilla de su rol. */
-export const USERS_MOCK: User[] = SEED.map((u) => ({ ...u, access: templateAccess(u.role) }))
+/**
+ * Cada usuario arranca con los accesos de la plantilla de su rol.
+ * `@__PURE__`: sin consumidores en producción, el build descarta la lista (correos y hashes demo)
+ * aunque otro módulo importe `DEFAULT_AVATAR` de este archivo (auditoría previa a L19).
+ */
+export const USERS_MOCK: User[] = /* @__PURE__ */ SEED.map((u) => ({ ...u, access: templateAccess(u.role) }))

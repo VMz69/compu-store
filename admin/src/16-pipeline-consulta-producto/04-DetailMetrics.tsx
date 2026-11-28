@@ -9,7 +9,7 @@ const STOCK_TEXT: Record<StockSeverity, string> = {
   ok: 'text-slate-800 dark:text-slate-100',
 }
 
-type DetailMetricsProps = Pick<ProductDetailApi, 'product' | 'pricing' | 'severity'>
+type DetailMetricsProps = Pick<ProductDetailApi, 'product' | 'pricing' | 'severity' | 'location'>
 
 function Metric({ label, value, valueClass }: { label: string; value: string; valueClass: string }) {
   return (
@@ -20,7 +20,7 @@ function Metric({ label, value, valueClass }: { label: string; value: string; va
   )
 }
 
-export function DetailMetrics({ product, pricing, severity }: DetailMetricsProps) {
+export function DetailMetrics({ product, pricing, severity, location }: DetailMetricsProps) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 text-center">
       <Metric label="Existencias" value={`${product.stock} unid.`} valueClass={STOCK_TEXT[severity]} />
@@ -30,7 +30,7 @@ export function DetailMetrics({ product, pricing, severity }: DetailMetricsProps
         valueClass="text-slate-800 dark:text-slate-100"
       />
       <Metric label="Garantía" value="Local Sellada" valueClass="text-emerald-600" />
-      <Metric label="Ubicación" value="Cojutepeque" valueClass="text-slate-800 dark:text-slate-100" />
+      <Metric label="Ubicación" value={location || '—'} valueClass="text-slate-800 dark:text-slate-100" />
     </div>
   )
 }

@@ -10,7 +10,8 @@ const SWEEP_MS = 60_000
  * cada minuto, los pedidos reservados cuya fecha límite pasó vuelven a "Registrado" y
  * su stock se libera. Se monta una sola vez en el layout del back office.
  *
- * TODO(API): en producción lo hace el servidor (tarea programada), no el navegador.
+ * El servidor es quien vence las reservas (L14: barrido al arrancar y cada 60 s, y vencimiento en línea);
+ * este barrido solo refleja la misma regla en la caché del panel para no mostrar reservas ya vencidas.
  */
 export function useReservationExpiry() {
   useEffect(() => {

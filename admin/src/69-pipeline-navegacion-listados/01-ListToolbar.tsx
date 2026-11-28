@@ -32,13 +32,17 @@ interface ListToolbarProps {
  *   [Áreas] [Filtros] ·········· [Auxiliar] [Buscador] [Acción principal]
  *
  * El buscador siempre va a la derecha: es el último elemento de la fila, salvo que
- * exista una acción principal, que entonces cierra la fila. En pantallas angostas el
- * grupo derecho baja a su propia fila y el buscador ocupa el ancho disponible.
+ * exista una acción principal, que entonces cierra la fila.
+ *
+ * Responsive por ancho de la propia barra (container query `@container`, no del viewport,
+ * porque el ancho útil depende de la barra lateral): por debajo de `@4xl` (56rem) se apila
+ * en filas de ancho completo —áreas y filtros (los filtros se reparten el ancho) y, debajo,
+ * buscador a todo el ancho con el auxiliar y la acción—; desde `@4xl`, una sola fila.
  */
 export function ListToolbar({ back, context, tabs, filters, aside, search, action, traceId }: ListToolbarProps) {
   return (
     <div
-      className="px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2"
+      className="@container px-3 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2"
       {...t(traceId)}
     >
       {(back || (context && context.length > 0)) && (
@@ -59,14 +63,18 @@ export function ListToolbar({ back, context, tabs, filters, aside, search, actio
         </div>
       )}
       {(tabs || filters) && (
-        <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0">
+        <div className="flex flex-wrap items-center gap-2 w-full @4xl:w-auto min-w-0">
           {tabs && <div className="max-w-full min-w-0">{tabs}</div>}
-          {filters}
+          {filters && (
+            <div className="flex grow flex-wrap items-center gap-2 min-w-0 *:grow *:basis-36 @4xl:grow-0 @4xl:*:grow-0 @4xl:*:basis-auto">
+              {filters}
+            </div>
+          )}
         </div>
       )}
-      <div className="ml-auto flex items-center gap-2 w-full sm:w-auto min-w-0">
+      <div className="flex items-center gap-2 w-full @4xl:w-auto @4xl:ml-auto min-w-0">
         {aside && <div className="flex items-center gap-2 shrink-0">{aside}</div>}
-        <div className="flex-1 sm:flex-none min-w-0">{search}</div>
+        <div className="flex-1 @4xl:flex-none min-w-0">{search}</div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
     </div>

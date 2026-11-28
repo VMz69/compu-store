@@ -2,13 +2,12 @@ import { Button, Field, Input, SafeImage } from '@/00-director-interfaz'
 import { tracer } from '@/00-trazabilidad'
 import type { LoginFormApi } from './02-useLoginForm'
 import { PasswordInput } from '../11-pipeline-restablecimiento-contrasena/02-PasswordInput'
-import { DemoCredentials } from './04-DemoCredentials'
 
 const t = tracer('LoginCard', 'src/05-pipeline-inicio-sesion/03-LoginCard.tsx')
 
 /** Tarjeta de inicio de sesión: identidad de marca + formulario de credenciales. */
 export function LoginCard({ api }: { api: LoginFormApi }) {
-  const { bind, onSubmit, error, isLoading, logos, storeUrl, demo } = api
+  const { bind, onSubmit, error, isLoading, logos, storeUrl } = api
 
   return (
     <div
@@ -56,8 +55,6 @@ export function LoginCard({ api }: { api: LoginFormApi }) {
           Ingresar
         </Button>
       </form>
-
-      {demo && <DemoCredentials password={demo.password} accounts={demo.accounts} onUse={api.fillDemoAccount} />}
 
       <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
         <a href={storeUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs font-bold text-brand hover:underline" {...t('access.login.store-link')}>

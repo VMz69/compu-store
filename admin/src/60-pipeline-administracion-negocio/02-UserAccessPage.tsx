@@ -24,8 +24,7 @@ function UserAccessView({ userId }: { userId: number }) {
   if (!a.user || !a.role) {
     return (
       <PageContainer {...t('settings.access-page')}>
-      <BackLink to="/ajustes/usuarios" label="Usuarios" {...t('settings.access.back')} />
-        <BackLink to="/ajustes/usuarios" label="Usuarios" {...t('settings.access.back')} />
+        <BackLink inPage to="/ajustes/usuarios" label="Usuarios" {...t('settings.access.back')} />
         <EmptyState icon="fa-solid fa-user-slash" title="El usuario no existe o fue eliminado." action={<Button variant="outline" size="md" onClick={a.back} {...t('settings.access.not-found.back')}>Volver a usuarios</Button>} />
       </PageContainer>
     )
@@ -33,7 +32,7 @@ function UserAccessView({ userId }: { userId: number }) {
 
   return (
     <PageContainer {...t('settings.access-page')}>
-
+      <BackLink inPage to="/ajustes/usuarios" label="Usuarios" {...t('settings.access.back')} />
       <AccessSummaryBar a={a} />
 
       <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-5 items-start">

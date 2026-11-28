@@ -32,7 +32,7 @@ src/
 
 ## Variables (`.env`)
 
-`VITE_UI_TRACEABILITY`, `VITE_STORE_URL`, `VITE_BASE_PATH`, `VITE_SHOW_DEMO_CREDENTIALS`.
+`VITE_UI_TRACEABILITY`, `VITE_STORE_URL`, `VITE_BASE_PATH`.
 
 La trazabilidad está activa por defecto. Solo `VITE_UI_TRACEABILITY=false` la
 desactiva; reiniciar Vite o reconstruir el build para aplicar el cambio. Los

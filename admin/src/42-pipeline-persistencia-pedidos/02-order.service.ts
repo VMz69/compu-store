@@ -1,34 +1,17 @@
-import { nextSequentialId } from '@/85-pipeline-identificadores-texto/00-director-identificadores-texto'
-import type { Channel, Order, OrderMetrics, OrderStatusId } from './05-types'
-import { ACTIVE_STATUSES, SOLD_STATUSES } from '../39-pipeline-transiciones-pedidos/02-orderFlow'
-
-export const ORDER_ID_PREFIX = 'ORD-2026-'
+import type { Channel, Order, OrderStatusId } from './05-types'
 
 /** Formas de pago aceptadas en pedidos nuevos (los históricos conservan la que tenían). */
 export const PAYMENT_METHODS = ['Efectivo', 'Transferencia']
 
+/**
+ * Métodos de entrega. El texto se guarda como snapshot en cada pedido: «Envío local Cojutepeque» se
+ * conserva literal para no partir el historial (auditoría previa a L19).
+ */
 export const DELIVERY_METHODS = [
   'Retiro en Sala de Ventas (2da Planta)',
   'Envío local Cojutepeque',
   'Envío departamental (encomienda)',
 ]
-
-export const DEFAULT_CITY = 'Cojutepeque'
-
-const countIn = (orders: Order[], statuses: OrderStatusId[]) => orders.filter((o) => statuses.includes(o.status))
-
-export function getOrderMetrics(orders: Order[]): OrderMetrics {
-  return {
-    total: orders.length,
-    registered: countByStatus(orders, 'registrado'),
-    confirmed: countByStatus(orders, 'confirmado'),
-    invoiced: countByStatus(orders, 'facturado'),
-    delivered: countByStatus(orders, 'entregado'),
-    cancelled: countByStatus(orders, 'cancelado'),
-    active: countIn(orders, ACTIVE_STATUSES).length,
-    revenue: countIn(orders, SOLD_STATUSES).reduce((acc, o) => acc + o.total, 0),
-  }
-}
 
 export const countByStatus = (orders: Order[], status: OrderStatusId): number =>
   orders.filter((o) => o.status === status).length
@@ -57,12 +40,6 @@ const belongsToChannel = (order: Order, channel: Channel): boolean => {
   const b = channel.name.toLowerCase()
   return a.includes(b) || b.includes(a)
 }
-
-export const nextOrderId = (orders: Order[]): string =>
-  nextSequentialId(
-    orders.map((o) => o.id),
-    ORDER_ID_PREFIX,
-  )
 
 /** Marca de tiempo local "YYYY-MM-DD HH:mm". */
 export function nowStamp(date: Date = new Date()): string {

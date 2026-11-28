@@ -9,7 +9,7 @@ export function IdentityPage() {
   useSettingsPageMeta('Identidad del emisor')
   return (
     <PageContainer {...t('settings.identity-page')}>
-      <BackLink to="/ajustes" label="Ajustes" {...t('settings.back')} />
+      <BackLink inPage to="/ajustes" label="Ajustes" {...t('settings.back')} />
       <IdentityForm />
     </PageContainer>
   )

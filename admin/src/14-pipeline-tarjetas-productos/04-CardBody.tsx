@@ -20,9 +20,9 @@ export function CardBody({ product: p, actions }: CardBodyProps) {
   return (
     <div className="p-3.5 flex-1 flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono mb-1">
-          <span>{p.brand}</span>
-          <span>{p.sku}</span>
+        <div className="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-mono mb-1">
+          <span className="min-w-0 truncate">{p.brand}</span>
+          <span className="shrink-0">{p.sku}</span>
         </div>
         <h3
           className="text-xs font-bold text-slate-800 dark:text-slate-100 line-clamp-2 leading-tight"
@@ -33,23 +33,23 @@ export function CardBody({ product: p, actions }: CardBodyProps) {
       </div>
 
       <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <span className="text-sm font-black text-brand">{formatCurrency(p.price)}</span>
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="min-w-0">
+            <span className="text-sm font-black text-brand whitespace-nowrap">{formatCurrency(p.price)}</span>
             {p.originalPrice && (
-              <span className="text-[10px] text-slate-400 line-through ml-1">
+              <span className="hidden @2xs:inline text-[10px] text-slate-400 line-through ml-1">
                 {formatCurrency(p.originalPrice)}
               </span>
             )}
           </div>
-          <div className="flex flex-col items-end gap-1">
+          <div className="flex flex-col items-end gap-1 shrink-0">
             <StockBadge stock={p.stock} active={p.active} reorderPoint={p.reorderPoint} />
             <ReservedBadge productId={p.id} stock={p.stock} />
           </div>
         </div>
 
         <div
-          className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg text-xs"
+          className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg text-xs"
           {...isolate}
           {...t(`catalog.card.controls.${p.id}`)}
         >

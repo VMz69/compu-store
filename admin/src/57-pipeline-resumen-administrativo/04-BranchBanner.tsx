@@ -12,7 +12,10 @@ interface BranchBannerProps {
   onRegisterOrder: () => void
 }
 
-/** Banner de sucursal con acciones rápidas primarias según permisos. */
+/**
+ * Banner de sucursal con acciones rápidas primarias según permisos.
+ * El texto ocupa el espacio libre y hace salto de línea; los botones no se encogen y van siempre a la derecha.
+ */
 export function BranchBanner(props: BranchBannerProps) {
   const { title, address, schedule, canCreateProduct, canRegisterOrder, onCreateProduct, onRegisterOrder } = props
 
@@ -21,11 +24,11 @@ export function BranchBanner(props: BranchBannerProps) {
       className="bg-linear-to-r from-brand-navy to-brand p-4 sm:p-5 rounded-2xl text-white shadow-soft-card flex flex-col md:flex-row md:items-center justify-between gap-4"
       {...t('dashboard.banner')}
     >
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-3.5 min-w-0 md:flex-1">
         <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10">
           <i className="fa-solid fa-store text-xl text-white" aria-hidden="true" />
         </div>
-        <div>
+        <div className="min-w-0">
           <h3 className="text-sm sm:text-base font-black tracking-wide">{title}</h3>
           <p className="text-xs text-white/80">
             {address} · Horario: {schedule}
@@ -33,7 +36,7 @@ export function BranchBanner(props: BranchBannerProps) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2 self-end md:self-auto md:shrink-0">
         {canCreateProduct && (
           <button
             type="button"

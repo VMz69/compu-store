@@ -22,7 +22,22 @@ export type IdentityValues = {
   establishmentType: string
   /** Próximo número de factura (correlativo interno). Vacío = continuar la secuencia. */
   invoiceSeed: string
+  /** Página «Nosotros» del store. `values` = un valor por línea. */
+  about: string
+  mission: string
+  vision: string
+  values: string
 }
+
+/** Límites de la página «Nosotros» (= `06-ajustes.schema` de la API). */
+export const ABOUT_LIMITS = { about: 600, mission: 500, vision: 500, minText: 20, maxValues: 8, valueMin: 3, valueMax: 60 } as const
+
+/** Valores escritos uno por línea → lista sin líneas vacías. */
+export const parseValues = (text: string): string[] =>
+  text
+    .split('\n')
+    .map((v) => v.trim())
+    .filter(Boolean)
 
 /** Tipos de establecimiento del catálogo de Hacienda para el DTE. */
 export const ESTABLISHMENT_TYPES = ['Casa matriz', 'Sucursal / Agencia', 'Bodega', 'Predio y/o patio']
@@ -38,7 +53,7 @@ export const formatInvoiceNumber = (n: number): string => String(n).padStart(6, 
 
 /**
  * Próxima factura que se emitirá: la semilla solo adelanta la secuencia
- * (misma regla que `nextInternalNumber` en Facturación).
+ * (misma regla que la emisión en el servidor, L15: máx(último + 1, semilla)).
  */
 export const nextInvoiceNumber = (seed: string, lastIssued: number | null): number | null => {
   const s = /^\d+$/.test(seed.trim()) ? Number(seed.trim()) : 0
@@ -58,6 +73,23 @@ export function validateIdentity(v: IdentityValues, lastIssued: number | null = 
   if (!NRC.test(v.nrc.trim())) e.nrc = 'Formato NRC: 367628-0'
   if (v.economicActivity.trim().length < 5) e.economicActivity = 'Indica la actividad económica (giro).'
   if (!v.establishmentType) e.establishmentType = 'Selecciona el tipo de establecimiento.'
+  const L = ABOUT_LIMITS
+  const text = (value: string, label: string, max: number): string | undefined => {
+    const n = value.trim().length
+    if (n < L.minText) return `${label}: mínimo ${L.minText} caracteres.`
+    if (n > max) return `${label}: máximo ${max} caracteres.`
+  }
+  const about = text(v.about, 'Acerca de', L.about)
+  if (about) e.about = about
+  const mission = text(v.mission, 'Misión', L.mission)
+  if (mission) e.mission = mission
+  const vision = text(v.vision, 'Visión', L.vision)
+  if (vision) e.vision = vision
+  const values = parseValues(v.values)
+  if (values.length === 0) e.values = 'Agrega al menos un valor.'
+  else if (values.length > L.maxValues) e.values = `Máximo ${L.maxValues} valores.`
+  else if (values.some((x) => x.length < L.valueMin || x.length > L.valueMax)) e.values = `Cada valor: de ${L.valueMin} a ${L.valueMax} caracteres.`
+  else if (new Set(values.map((x) => x.toLowerCase())).size !== values.length) e.values = 'Hay valores repetidos.'
   const seed = v.invoiceSeed.trim()
   if (seed) {
     if (!/^\d{1,6}$/.test(seed) || Number(seed) < 1) e.invoiceSeed = 'Número entero de 1 a 999999.'

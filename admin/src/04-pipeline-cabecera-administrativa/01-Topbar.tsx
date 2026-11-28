@@ -9,11 +9,11 @@ const t = tracer('Topbar', 'src/04-pipeline-cabecera-administrativa/01-Topbar.ts
 
 /** Barra superior: colapsar menú, título único de la vista, sucursal, tema y accesos directos (Ajustes). */
 export function Topbar() {
-  const { title, crumbs, backTo, badge, role, isSidebarOpen, toggleSidebar, shortcuts } = useTopbar()
+  const { title, crumbs, backTo, badge, role, branch, isSidebarOpen, toggleSidebar, shortcuts } = useTopbar()
 
   return (
     <header
-      className="h-14 px-5 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 shrink-0 bg-white dark:bg-slate-900"
+      className="h-14 px-3 sm:px-5 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 shrink-0 bg-white dark:bg-slate-900"
       {...t('layout.topbar')}
     >
       <div className="flex items-center gap-3 min-w-0">
@@ -29,13 +29,15 @@ export function Topbar() {
       </div>
 
       <div className="flex items-center gap-2.5">
-        <div
-          className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold"
-          {...t('layout.topbar.branch')}
-        >
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-          <span>Cojutepeque</span>
-        </div>
+        {branch && (
+          <div
+            className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+            {...t('layout.topbar.branch')}
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+            <span>{branch}</span>
+          </div>
+        )}
         <ThemeToggle />
         {shortcuts.map((item) => (
           <TopbarShortcut key={item.id} id={item.id} to={item.to} label={item.label} icon={item.icon} isActive={item.isActive} />

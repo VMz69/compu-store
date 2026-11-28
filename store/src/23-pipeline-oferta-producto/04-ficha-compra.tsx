@@ -1,7 +1,7 @@
 import { ProductTrustChips } from './01-garantias-producto'
 import { QuantitySelector } from '@/05-pipeline-controles-compra/00-director-controles-compra'
 import { formatCurrency } from '@/01-pipeline-identidad-tienda/00-director-identidad-tienda'
-import { STORE_CONFIG } from '@/01-pipeline-identidad-tienda/00-director-identidad-tienda'
+import { STORE_CONFIG, getStoreCityName } from '@/01-pipeline-identidad-tienda/00-director-identidad-tienda'
 import { uiMeta } from '@/04-trazabilidad-ui'
 import type { Product } from '@/00-director-modelos'
 
@@ -76,7 +76,7 @@ export const ProductBuyBox = ({
           </span>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             <i className="fa-solid fa-bolt-lightning text-amber-500 mr-1.5" />
-            Entrega inmediata en Cojutepeque
+            Entrega inmediata en {getStoreCityName()}
           </p>
         </div>
       )}
@@ -109,6 +109,11 @@ export const ProductBuyBox = ({
 
             <a
               href={whatsappUrl}
+              // '#' = enlace aún no validado: el clic no navega (L07).
+              onClick={(event) => {
+                if (whatsappUrl === '#') event.preventDefault()
+              }}
+              aria-disabled={whatsappUrl === '#'}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full bg-whatsapp hover:bg-whatsapp-hover text-white font-bold h-12 rounded-xl flex items-center justify-center gap-2 text-sm shadow-md transition-all active:scale-95"
