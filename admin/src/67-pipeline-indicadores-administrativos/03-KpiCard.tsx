@@ -35,17 +35,17 @@ export type KpiCardProps = KpiData & HTMLAttributes<HTMLDivElement>
 
 export function KpiCard({ label, value, hint, hintIcon, hintTone, icon, iconTone, ...rest }: KpiCardProps) {
   return (
-    <Card className="p-4 flex items-center justify-between" {...rest}>
-      <div>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+    <Card className="p-4 flex items-center justify-between gap-3" {...rest}>
+      <div className="min-w-0">
+        <span className="block truncate text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
           {label}
         </span>
-        <h4 className="text-xl font-black text-slate-800 dark:text-slate-100 mt-0.5">{value}</h4>
+        <h4 className="text-xl font-black text-slate-800 dark:text-slate-100 mt-0.5 truncate">{value}</h4>
         <span className={cn('text-[10px] flex items-center gap-1 mt-1', HINT_TONES[hintTone])}>
           <i className={hintIcon} aria-hidden="true" /> {hint}
         </span>
       </div>
-      <div className={cn('w-11 h-11 rounded-xl flex items-center justify-center text-lg', ICON_TONES[iconTone])}>
+      <div className={cn('w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-lg', ICON_TONES[iconTone])}>
         <i className={icon} aria-hidden="true" />
       </div>
     </Card>

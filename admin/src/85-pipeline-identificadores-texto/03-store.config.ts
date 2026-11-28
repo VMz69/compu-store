@@ -48,7 +48,7 @@ export const STORE_CONFIG: StoreSettings = {
   invoiceSeed: null,
 }
 
-/** URL del Front Office (/store). Se configura en `.env` con VITE_STORE_URL. */
+/** URL del Front Office (/store). Se configura en `.env` con VITE_STORE_URL; el build falla sin ella (vite.config), así que localhost solo aplica en desarrollo. */
 export const STORE_FRONT_URL = import.meta.env.VITE_STORE_URL ?? 'http://localhost:5173'
 
 export const LOGOS = {

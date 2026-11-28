@@ -40,10 +40,12 @@ export function CategoriesPage() {
           ) : isBrands ? (
             <BrandsTable api={brands} />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" {...t('catalog.categories.grid')}>
-              {categories.items.map((item) => (
-                <CategoryCard key={item.category.id} item={item} api={categories} />
-              ))}
+            <div className="@container">
+              <div className="grid grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-3 gap-4" {...t('catalog.categories.grid')}>
+                {categories.items.map((item) => (
+                  <CategoryCard key={item.category.id} item={item} api={categories} />
+                ))}
+              </div>
             </div>
           )}
         </section>

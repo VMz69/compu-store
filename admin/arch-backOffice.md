@@ -52,7 +52,7 @@ La adopción es conservadora: se preservaron las dependencias existentes entre f
 | Elemento | Valor |
 |---|---|
 | `vite.config.ts` | alias `@`, `port: 5174`, `base` desde `VITE_BASE_PATH`, copia `404.html` (SPA fallback) |
-| `.env` | `VITE_UI_TRACEABILITY`, `VITE_STORE_URL`, `VITE_BASE_PATH`, `VITE_SHOW_DEMO_CREDENTIALS` |
+| `.env` | `VITE_UI_TRACEABILITY`, `VITE_STORE_URL`, `VITE_BASE_PATH` |
 | TypeScript | `typescript` = alias de `@typescript/typescript6` (lo exige typescript-eslint); `@typescript/native` = TS 7 (`tsc -b`) |
 | Scripts | `pnpm dev` · `pnpm lint` (`eslint .`) · `pnpm build` (`tsc -b && vite build`) |
 | Despliegue | `public/_redirects`, `_headers`, `.htaccess`, `vercel.json` |
@@ -184,8 +184,7 @@ src/
 │   ├── 00-director-inicio-sesion.ts
 │   ├── 01-LoginPage.tsx
 │   ├── 02-useLoginForm.ts
-│   ├── 03-LoginCard.tsx
-│   └── 04-DemoCredentials.tsx
+│   └── 03-LoginCard.tsx
 ├── 06-pipeline-sesion-permisos/
 │   ├── 00-director-sesion-permisos.ts
 │   ├── 01-useSession.ts

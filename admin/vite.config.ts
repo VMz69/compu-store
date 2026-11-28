@@ -28,8 +28,13 @@ const spaFallbackPage = (): Plugin => {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd())
+
+  // El build exige la URL del store: sin ella, «Tienda Web» apuntaría a localhost en producción.
+  if (command === 'build' && !env.VITE_STORE_URL?.trim()) {
+    throw new Error('Falta VITE_STORE_URL (URL pública del store) para el build del admin.')
+  }
 
   return {
     // Subcarpeta de despliegue (VITE_BASE_PATH en .env). Afecta assets, router y logos.

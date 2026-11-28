@@ -13,13 +13,17 @@ interface ProductCardProps {
   actions: ProductActions
 }
 
-/** Tarjeta de producto: clic abre el detalle; los controles internos están aislados. */
+/**
+ * Tarjeta de producto: clic abre el detalle; los controles internos están aislados.
+ * Es `@container`: por debajo de `@2xs` (18rem) oculta el precio anterior y el SKU del pie
+ * (el SKU sigue arriba y todo está en el detalle).
+ */
 export function ProductCard({ product, actions }: ProductCardProps) {
   return (
     <article
       {...clickable(() => actions.openDetail(product.id))}
       aria-label={`Ver detalle de ${product.name}`}
-      className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-soft-card hover:border-brand/40 transition-all flex flex-col overflow-hidden group focus-visible:outline-2 focus-visible:outline-brand"
+      className="@container bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-soft-card hover:border-brand/40 transition-all flex flex-col overflow-hidden group focus-visible:outline-2 focus-visible:outline-brand"
       {...t(`catalog.card.${product.id}`)}
     >
       <CardMedia product={product} />

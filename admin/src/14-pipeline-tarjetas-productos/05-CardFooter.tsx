@@ -15,12 +15,12 @@ interface CardFooterProps {
 export function CardFooter({ product, actions }: CardFooterProps) {
   return (
     <div
-      className="px-3.5 py-2.5 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between"
+      className="px-3.5 py-2.5 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"
       {...isolate}
       {...t(`catalog.card.footer.${product.id}`)}
     >
-      <span className="text-[10px] font-mono font-bold text-slate-400">SKU: {product.sku}</span>
-      <div className="flex items-center gap-2">
+      <span className="hidden @2xs:inline min-w-0 truncate text-[10px] font-mono font-bold text-slate-400">SKU: {product.sku}</span>
+      <div className="ml-auto flex items-center gap-2 shrink-0">
         {actions.permissions.canEdit && (
           <Button
             variant="tint"

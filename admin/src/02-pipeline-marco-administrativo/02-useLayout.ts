@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAccessActions, useSession } from '@/00-director-acceso'
+import { useStoreSettings } from '@/00-director-ajustes'
 import { LOGOS, STORE_FRONT_URL } from '@/85-pipeline-identificadores-texto/03-store.config'
 import { NAV_ITEMS } from '../03-pipeline-navegacion-administrativa/05-nav.config'
 import { askConfirm } from '@/72-pipeline-confirmaciones-globales/03-confirm.store'
@@ -36,6 +37,7 @@ export function useTopbar() {
   const isSidebarOpen = useLayoutStore((s) => s.isSidebarOpen)
   const toggleSidebar = useLayoutStore((s) => s.toggleSidebar)
   const meta = usePageMetaStore((s) => s.meta)
+  const settings = useStoreSettings()
 
   const view = pathname.split('/')[1] || 'tablero'
   const title = meta?.title ?? NAV_ITEMS.find((item) => item.id === view)?.label ?? 'Panel'
@@ -50,6 +52,8 @@ export function useTopbar() {
     backTo: meta?.backTo ?? null,
     badge: meta?.badge ?? null,
     role,
+    /** Sucursal de la identidad comercial: la ciudad sin el departamento (como el banner del Tablero). */
+    branch: settings.city.split(',')[0]?.trim() ?? '',
     isSidebarOpen,
     toggleSidebar,
     /** Accesos directos de la barra superior (vistas fuera del sidebar) que el usuario puede ver. */

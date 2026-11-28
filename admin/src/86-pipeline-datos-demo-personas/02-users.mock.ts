@@ -1,12 +1,7 @@
 import { templateAccess } from '../06-pipeline-sesion-permisos/03-access'
 import type { User } from '../06-pipeline-sesion-permisos/05-types'
 
-/**
- * Contraseña inicial de todos los usuarios de prueba.
- * Solo se muestra en el login si VITE_SHOW_DEMO_CREDENTIALS=true.
- * Los hashes de abajo se calcularon con lib/password.ts (SHA-256 + sal).
- */
-export const DEMO_PASSWORD = 'Compu2026!'
+/** Los hashes de abajo se calcularon con lib/password.ts (SHA-256 + sal). */
 
 /** Sin foto: `UserAvatar` genera la imagen con las iniciales (shared/lib/initialsAvatar). */
 export const DEFAULT_AVATAR = ''
