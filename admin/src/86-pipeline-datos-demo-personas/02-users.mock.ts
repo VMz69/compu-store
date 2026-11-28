@@ -94,5 +94,9 @@ const SEED: SeedUser[] = [
   },
 ]
 
-/** Cada usuario arranca con los accesos de la plantilla de su rol. */
-export const USERS_MOCK: User[] = SEED.map((u) => ({ ...u, access: templateAccess(u.role) }))
+/**
+ * Cada usuario arranca con los accesos de la plantilla de su rol.
+ * `@__PURE__`: sin consumidores en producción, el build descarta la lista (correos y hashes demo)
+ * aunque otro módulo importe `DEFAULT_AVATAR` de este archivo (auditoría previa a L19).
+ */
+export const USERS_MOCK: User[] = /* @__PURE__ */ SEED.map((u) => ({ ...u, access: templateAccess(u.role) }))

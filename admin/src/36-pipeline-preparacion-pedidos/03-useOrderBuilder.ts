@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ensurePermission, useSession } from '@/00-director-acceso'
+import { useBranchCity } from '@/62-pipeline-parametros-emisor/00-director-parametros-emisor'
 import { useCatalogStore, useEffectivePrice, type Product } from '@/00-director-catalogo'
 import { useCustomerSelection } from '@/00-director-clientes'
 import { useExtraCharges } from '@/78-pipeline-cargos-documentos/02-useExtraCharges'
@@ -10,7 +11,7 @@ import { lineTotal } from '@/82-pipeline-calculo-importes/00-director-calculo-im
 import { openModal } from '@/73-pipeline-modales-globales/03-modal.store'
 import { toast } from '@/76-pipeline-avisos-globales/02-toast.store'
 import { orderTotals } from '../43-pipeline-reglas-pedidos/04-charges'
-import { DEFAULT_CITY, DELIVERY_METHODS, PAYMENT_METHODS } from '../42-pipeline-persistencia-pedidos/02-order.service'
+import { DELIVERY_METHODS, PAYMENT_METHODS } from '../42-pipeline-persistencia-pedidos/02-order.service'
 import { editBlockedReason } from '../39-pipeline-transiciones-pedidos/02-orderFlow'
 import { optionsWithLegacy, orderSeed } from '../42-pipeline-persistencia-pedidos/04-orderSeed'
 import { validateOrder } from '../43-pipeline-reglas-pedidos/02-orderValidation'
@@ -32,6 +33,8 @@ export function useOrderBuilder() {
   const navigate = useNavigate()
   const { orderId } = useParams<{ orderId: string }>()
   const { user } = useSession()
+  /** Ciudad por defecto del pedido: la sucursal de la identidad comercial. */
+  const branchCity = useBranchCity()
   const [prefill] = useState(() => (orderId ? null : peekOrderPrefill()))
   useEffect(() => clearOrderPrefill(), [])
 
@@ -90,7 +93,7 @@ export function useOrderBuilder() {
       if (snap.created) toast(`Cliente ${snap.created.name} agregado al directorio`, 'info')
       const draft: OrderDraft = {
         customerId: snap.customerId, client: snap.name, phone: snap.phone, email: snap.email,
-        city: values.city.trim() || snap.city || DEFAULT_CITY,
+        city: values.city.trim() || snap.city || branchCity,
         channel: values.channel, paymentMethod: values.paymentMethod, deliveryMethod: values.deliveryMethod.trim(),
         notes: values.notes.trim(), items: lines.items, charges: extra.charges, quoteId: editing?.quoteId ?? prefill?.quoteId ?? null,
       }
@@ -124,7 +127,7 @@ export function useOrderBuilder() {
     lineHandlers: { onStep: lines.step, onQuantity: lines.onQuantity, onDiscount: lines.onDiscount, onRemove: lines.remove },
     charges: extra,
     totals: orderTotals(lines.items, extra.charges),
-    cityPlaceholder: customer.snapshot.city || DEFAULT_CITY,
+    cityPlaceholder: customer.snapshot.city || branchCity,
     channelOptions: optionsWithLegacy(activeChannels.map((c) => c.name), seed.fields.channel, (name) => {
       const channel = activeChannels.find((c) => c.name === name)
       return `${name} (${channel?.badge || 'Activo'})`

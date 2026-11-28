@@ -3,13 +3,15 @@ import type { Channel, Order, OrderStatusId } from './05-types'
 /** Formas de pago aceptadas en pedidos nuevos (los históricos conservan la que tenían). */
 export const PAYMENT_METHODS = ['Efectivo', 'Transferencia']
 
+/**
+ * Métodos de entrega. El texto se guarda como snapshot en cada pedido: «Envío local Cojutepeque» se
+ * conserva literal para no partir el historial (auditoría previa a L19).
+ */
 export const DELIVERY_METHODS = [
   'Retiro en Sala de Ventas (2da Planta)',
   'Envío local Cojutepeque',
   'Envío departamental (encomienda)',
 ]
-
-export const DEFAULT_CITY = 'Cojutepeque'
 
 export const countByStatus = (orders: Order[], status: OrderStatusId): number =>
   orders.filter((o) => o.status === status).length

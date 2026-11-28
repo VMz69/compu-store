@@ -10,7 +10,7 @@ const t = tracer('ProductDetailModal', 'src/16-pipeline-consulta-producto/01-Pro
 export function ProductDetailModal() {
   const detail = useProductDetail()
   if (!detail) return null
-  const { product, pricing, severity, gallery, canEdit, canDelete, onEdit, onDelete, onClose } = detail
+  const { product, pricing, severity, location, gallery, canEdit, canDelete, onEdit, onDelete, onClose } = detail
 
   return (
     <Modal
@@ -32,7 +32,7 @@ export function ProductDetailModal() {
 
       <div className="p-5 sm:p-6 overflow-y-auto custom-scrollbar space-y-5 text-xs">
         <DetailSummary product={product} pricing={pricing} gallery={gallery} />
-        <DetailMetrics product={product} pricing={pricing} severity={severity} />
+        <DetailMetrics product={product} pricing={pricing} severity={severity} location={location} />
         <DetailSpecs product={product} />
       </div>
 

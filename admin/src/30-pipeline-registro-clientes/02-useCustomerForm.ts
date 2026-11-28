@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ensurePermission } from '@/00-director-acceso'
+import { useBranchCity } from '@/62-pipeline-parametros-emisor/00-director-parametros-emisor'
 import { useFormState } from '@/77-pipeline-edicion-formularios/03-useFormState'
 import { closeModal, useModalPayload } from '@/73-pipeline-modales-globales/03-modal.store'
 import { toast } from '@/76-pipeline-avisos-globales/02-toast.store'
@@ -32,6 +33,8 @@ export function useCustomerForm() {
   const saveCustomer = useCustomersStore((s) => s.saveCustomer)
   const isLoading = useCustomersStore((s) => s.isLoading)
   const [submitted, setSubmitted] = useState(false)
+  /** Ciudad sugerida para clientes nuevos: la sucursal de la identidad comercial. */
+  const branchCity = useBranchCity()
 
   const { values, bind, bindCheck } = useFormState<CustomerFormValues>({
     id: editing?.id ?? '',
@@ -40,7 +43,7 @@ export function useCustomerForm() {
     documentId: editing?.documentId ?? '',
     phone: editing?.phone ?? '',
     email: editing?.email ?? '',
-    city: editing?.city ?? 'Cojutepeque',
+    city: editing?.city ?? branchCity,
     address: editing?.address ?? '',
     notes: editing?.notes ?? '',
     active: editing?.active ?? true,
