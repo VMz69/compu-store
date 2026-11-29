@@ -73,7 +73,7 @@ export function crearRouterAdminTaxonomia(): Router {
 export function crearRouterTiendaTaxonomia(): Router {
   const router = Router()
   router.get('/categorias', conPaginacion, async (req, res) => {
-    res.json(await servicio.listarCategorias(paginacionDe(req), true))
+    res.json(await servicio.listarCategoriasPublicas(paginacionDe(req)))
   })
   router.get('/marcas', conPaginacion, async (req, res) => {
     res.json(await servicio.listarMarcasPublicas(paginacionDe(req)))

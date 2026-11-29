@@ -10,12 +10,13 @@ interface MobileMenuProps {
   open: boolean
   categories: CategoryWithCount[]
   brands: BrandWithCount[]
+  totals: { categories: number; brands: number }
   pathname: string
   onNavigate: () => void
 }
 
 /** Orden por prioridad comercial: ofertas → catálogo (categorías, marcas) → información. */
-export const MobileMenu = ({ open, categories, brands, pathname, onNavigate }: MobileMenuProps) => {
+export const MobileMenu = ({ open, categories, brands, totals, pathname, onNavigate }: MobileMenuProps) => {
   if (!open) return null
 
   return (
@@ -46,7 +47,7 @@ export const MobileMenu = ({ open, categories, brands, pathname, onNavigate }: M
           <i className="fa-solid fa-chevron-right text-xs text-amber-900/70" />
         </Link>
 
-        <MobileMenuCatalog categories={categories} brands={brands} pathname={pathname} onNavigate={onNavigate} />
+        <MobileMenuCatalog categories={categories} brands={brands} totals={totals} pathname={pathname} onNavigate={onNavigate} />
 
         <MobileMenuInfo pathname={pathname} onNavigate={onNavigate} />
       </div>

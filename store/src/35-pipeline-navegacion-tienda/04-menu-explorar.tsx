@@ -9,11 +9,13 @@ interface ExploreMenuProps {
   active: boolean
   categories: CategoryWithCount[]
   brands: BrandWithCount[]
+  /** Totales para «Ver todas las categorías (N)» / «Ver todas las marcas (N)». */
+  totals: { categories: number; brands: number }
   pathname: string
   onToggle: () => void
 }
 
-export const ExploreMenu = ({ open, active, categories, brands, pathname, onToggle }: ExploreMenuProps) => (
+export const ExploreMenu = ({ open, active, categories, brands, totals, pathname, onToggle }: ExploreMenuProps) => (
   <div className="relative" {...uiMeta({ id: 'layout.navbar.explore', component: 'ExploreMenu', source: SOURCE })}>
     <button
       type="button"
@@ -32,6 +34,6 @@ export const ExploreMenu = ({ open, active, categories, brands, pathname, onTogg
       <i className={`fa-solid fa-chevron-down text-[9px] transition-transform ${open ? 'rotate-180' : ''}`} />
     </button>
 
-    {open ? <ExploreMenuPanel categories={categories} brands={brands} pathname={pathname} /> : null}
+    {open ? <ExploreMenuPanel categories={categories} brands={brands} totals={totals} pathname={pathname} /> : null}
   </div>
 )

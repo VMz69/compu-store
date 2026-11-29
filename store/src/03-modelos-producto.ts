@@ -6,6 +6,8 @@ export interface Category {
   slug: string
   icon: string
   description: string
+  /** Posición por pedidos (1 = la más pedida), calculada por la API; ordena la navegación. */
+  rank?: number
 }
 
 export interface Brand {
@@ -14,6 +16,8 @@ export interface Brand {
   slug: string
   icon: string
   description: string
+  /** Posición por pedidos (1 = la más pedida), calculada por la API; ordena la navegación. */
+  rank?: number
 }
 
 export interface Product {

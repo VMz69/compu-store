@@ -204,3 +204,50 @@ describe('Taxonomía pública (tienda)', () => {
     }
   })
 })
+
+describe('Taxonomía pública: ranking por pedidos (navegación del store)', () => {
+  it('ordena por pedidos sin eliminados ni cancelados y desempata por productos; no expone conteos', async () => {
+    const marca = await prisma.marca.findFirstOrThrow({ where: { activa: true } })
+    const canal = await prisma.canalVenta.findFirstOrThrow()
+    const categoria = (s: string) =>
+      prisma.categoria.create({ data: { slug: `${PREFIJO}-rank-${s}`, nombre: `Prueba L04 Rank ${s}`, icono: 'fa-solid fa-tag', descripcion: '' } })
+    const a = await categoria('a')
+    const b = await categoria('b')
+    const producto = (categoriaId: number, n: number) =>
+      prisma.producto.create({
+        data: { sku: `${PREFIJO}-R${categoriaId}-${n}`.slice(0, 32), slug: `${PREFIJO}-rank-${categoriaId}-${n}`, nombre: 'Prueba ranking', categoriaId, marcaId: marca.id, modelo: '', precio: '1.00', descripcion: '', compatibilidad: '', conectividad: '' },
+      })
+    // A: más productos, pero solo pedidos cancelados o eliminados. B: un producto con un pedido válido.
+    const [a1] = await Promise.all([producto(a.id, 1), producto(a.id, 2), producto(a.id, 3)])
+    const b1 = await producto(b.id, 1)
+    const pedido = (productoId: number, extra: object) =>
+      prisma.pedido.create({
+        data: {
+          clienteNombre: 'Prueba', clienteTelefono: '7000-0000', clienteCorreo: '', ciudad: '', canalId: canal.id, canalNombre: canal.nombre,
+          formaPago: 'Efectivo', formaEntrega: 'Retiro', notas: '', total: '1.00', ...extra,
+          lineas: { create: [{ productoId, sku: 'PRB', nombre: 'Prueba', cantidad: 1, precioUnitario: '1.00', importe: '1.00' }] },
+        },
+      })
+    const pedidos = await Promise.all([
+      pedido(b1.id, {}),
+      pedido(a1.id, { estado: 'cancelado' }),
+      pedido(a1.id, { eliminadoEn: new Date(), motivoEliminacion: 'prueba' }),
+    ])
+    try {
+      const res = await request(app).get('/api/v1/tienda/categorias')
+      const filas = res.body.data as { slug: string; ranking: number }[]
+      const pos = (slug: string) => filas.find((c) => c.slug === slug)?.ranking ?? 0
+      expect(pos(b.slug)).toBeGreaterThan(0)
+      expect(pos(b.slug)).toBeLessThan(pos(a.slug))
+      expect(new Set(filas.map((c) => c.ranking)).size).toBe(filas.length)
+      expect(filas[0]).not.toHaveProperty('pedidos')
+
+      const marcas = (await request(app).get('/api/v1/tienda/marcas')).body.data as { ranking: number }[]
+      expect(marcas.map((m) => m.ranking).sort((x, y) => x - y)).toEqual(marcas.map((_, i) => i + 1))
+    } finally {
+      await prisma.pedido.deleteMany({ where: { id: { in: pedidos.map((p) => p.id) } } })
+      await prisma.producto.deleteMany({ where: { categoriaId: { in: [a.id, b.id] } } })
+      await prisma.categoria.deleteMany({ where: { id: { in: [a.id, b.id] } } })
+    }
+  })
+})

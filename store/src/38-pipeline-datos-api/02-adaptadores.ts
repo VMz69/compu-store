@@ -32,6 +32,8 @@ export interface CategoriaApi {
   icono: string
   descripcion: string
   totalProductos: number
+  /** Posición por pedidos (sin eliminados ni cancelados); la API no publica el conteo. */
+  ranking: number
 }
 
 export interface MarcaApi {
@@ -41,6 +43,8 @@ export interface MarcaApi {
   descripcion: string
   icono: string | null
   totalProductos: number
+  /** Posición por pedidos (sin eliminados ni cancelados); la API no publica el conteo. */
+  ranking: number
 }
 
 export interface IdentidadApi {
@@ -140,6 +144,7 @@ export const aCategoria = (c: CategoriaApi): Category => ({
   slug: c.slug,
   icon: c.icono,
   description: c.descripcion,
+  rank: c.ranking,
 })
 
 export const aMarca = (m: MarcaApi): Brand => ({
@@ -148,6 +153,7 @@ export const aMarca = (m: MarcaApi): Brand => ({
   slug: m.slug,
   icon: m.icono ?? ICONO_MARCA,
   description: m.descripcion,
+  rank: m.ranking,
 })
 
 /**

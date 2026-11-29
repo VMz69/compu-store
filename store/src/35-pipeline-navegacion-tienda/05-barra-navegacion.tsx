@@ -12,8 +12,10 @@ export const Navbar = () => {
   const {
     navRef,
     pathname,
+    quickCategories,
     categories,
     brands,
+    totals,
     isExploreMenuOpen,
     isMobileMenuOpen,
     isCatalogActive,
@@ -37,6 +39,7 @@ export const Navbar = () => {
               active={isCatalogActive}
               categories={categories}
               brands={brands}
+              totals={totals}
               pathname={pathname}
               onToggle={toggleExploreMenu}
             />
@@ -44,7 +47,7 @@ export const Navbar = () => {
             <span aria-hidden="true" className="hidden xl:block h-5 w-px bg-slate-200 dark:bg-slate-700" />
 
             <ul className="hidden xl:flex items-center">
-              {categories.map((category) => {
+              {quickCategories.map((category) => {
                 const isActive = pathname === `/category/${category.slug}`
                 return (
                   <li key={category.id}>
@@ -63,6 +66,19 @@ export const Navbar = () => {
                   </li>
                 )
               })}
+              {totals.categories > quickCategories.length ? (
+                <li>
+                  <Link
+                    to="/categories"
+                    aria-current={pathname === '/categories' ? 'page' : undefined}
+                    className={`${navQuickLink(pathname === '/categories')} inline-flex items-center gap-1 text-brand`}
+                    {...uiMeta({ id: 'layout.navbar.link.categories.more', component: 'Navbar', source: SOURCE })}
+                  >
+                    Ver más
+                    <i className="fa-solid fa-chevron-right text-[9px]" aria-hidden="true" />
+                  </Link>
+                </li>
+              ) : null}
             </ul>
 
             <span aria-hidden="true" className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
@@ -99,6 +115,7 @@ export const Navbar = () => {
           open={isMobileMenuOpen}
           categories={categories}
           brands={brands}
+          totals={totals}
           pathname={pathname}
           onNavigate={closeOverlays}
         />

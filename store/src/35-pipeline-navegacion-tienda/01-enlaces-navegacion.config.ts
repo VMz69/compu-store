@@ -1,9 +1,11 @@
+/**
+ * Enlaces fijos del pie. Las 2 categorías más pedidas se insertan después de «Marcas Oficiales»
+ * (`useFooterLinks`): antes eran slugs fijos (computadoras, gaming) que el catálogo real ya no tiene.
+ */
 export const FOOTER_LINKS = [
   { label: 'Inicio', to: '/' },
   { label: 'Ofertas del Mes', to: '/offers' },
   { label: 'Marcas Oficiales', to: '/brands' },
-  { label: 'Computadoras', to: '/category/computadoras' },
-  { label: 'Gaming & Periféricos', to: '/category/gaming' },
   { label: 'Sobre Nosotros', to: '/about' },
   { label: 'Contacto y Ubicación', to: '/contact' },
 ]
