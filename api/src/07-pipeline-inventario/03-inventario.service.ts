@@ -44,6 +44,13 @@ export async function obtenerExistencias(id: number): Promise<ExistenciasDto> {
 export const metricas = (): Promise<repo.Metricas> => repo.metricas()
 
 /**
+ * Borra el historial de inventario (altas, ajustes, carga inicial) de un producto que catálogo elimina
+ * dentro de su transacción. Catálogo garantiza antes que no tiene pedidos ni facturas y que su stock es 0
+ * (pulido previo a L19: «eliminable si no tiene ventas»).
+ */
+export const eliminarHistorial = (tx: repo.Tx, productoId: number): Promise<void> => repo.eliminarMovimientos(tx, productoId)
+
+/**
  * Unidades disponibles por producto (§5): físico − reservado (L14, mismo contrato que en A). Antes de leer
  * vence las reservas caducadas de esos productos (D-07). Los ids inexistentes no aparecen en el mapa.
  */

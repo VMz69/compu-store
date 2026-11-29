@@ -12,11 +12,13 @@ interface ProductToolbarProps {
   onCreate: () => void
 }
 
-/** Barra estándar de listados: buscador · categoría · disponibilidad ··· conteo, vista · "Nuevo producto". */
+/** Barra de una línea: buscador expandido · categoría (con totales) · estado · vista · "Nuevo producto". */
 export function ProductToolbar({ filters, count, canCreate, onCreate }: ProductToolbarProps) {
   return (
     <ListToolbar
       traceId="catalog.toolbar"
+      expandedSearch
+      context={['Productos', filters.areaLabel]}
       search={
         <LiveSearch
           value={filters.search}
@@ -25,6 +27,7 @@ export function ProductToolbar({ filters, count, canCreate, onCreate }: ProductT
           resultCount={count}
           placeholder="Buscar nombre, SKU, marca o modelo…"
           aria-label="Buscar productos"
+          wrapperClassName="w-full"
           {...t('catalog.toolbar.search')}
         />
       }

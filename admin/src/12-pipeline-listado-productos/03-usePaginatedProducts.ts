@@ -6,7 +6,7 @@ import { useFilteredProducts } from './02-useFilteredProducts'
  * Tamaños de página del catálogo. Múltiplos de 4 para que la grilla
  * (4 columnas en `xl`) siempre llene filas completas.
  */
-export const PRODUCT_PAGE_SIZES = [8, 12, 24, 48]
+export const PRODUCT_PAGE_SIZES = [8, 12, 24, 48, 50, 75, 100]
 
 /**
  * Productos filtrados + paginados.

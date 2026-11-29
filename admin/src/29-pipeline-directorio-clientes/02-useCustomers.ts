@@ -11,17 +11,14 @@ import { CUSTOMERS_MODALS } from '../30-pipeline-registro-clientes/04-modals'
 import { useCustomersStore } from '../33-pipeline-historial-clientes/00-director-historial-clientes'
 import type { Customer, CustomerStatusFilter, CustomerType } from '../33-pipeline-historial-clientes/03-types'
 
-export const CUSTOMER_PAGE_SIZES = [10, 25, 50]
+export const CUSTOMER_PAGE_SIZES = [10, 25, 50, 75, 100]
 
-const TYPE_OPTIONS = [
-  { value: 'all', label: 'Todos los tipos' },
-  { value: 'persona', label: CUSTOMER_TYPE_LABELS.persona },
-  { value: 'empresa', label: CUSTOMER_TYPE_LABELS.empresa },
-]
-const STATUS_OPTIONS = [
-  { value: 'all', label: 'Todos los estados' },
-  { value: 'active', label: 'Activos' },
-  { value: 'inactive', label: 'Inactivos' },
+const CUSTOMER_TYPES: CustomerType[] = ['persona', 'empresa']
+/** Pestañas de estado (con el total de cada una, sin depender del buscador ni del tipo, como en Ofertas). */
+const STATUS_TABS: { id: CustomerStatusFilter; label: string }[] = [
+  { id: 'all', label: 'Todos' },
+  { id: 'active', label: 'Activos' },
+  { id: 'inactive', label: 'Inactivos' },
 ]
 
 /**
@@ -74,21 +71,25 @@ export function useCustomers() {
     rows: pageItems,
     pagination,
     totalCount: rows.length,
-    summary: {
-      total: customers.length,
-      companies: customers.filter((c) => c.type === 'empresa').length,
-      inactive: customers.filter((c) => !c.active).length,
-    },
     filters: {
       search,
       type,
       status,
-      typeOptions: TYPE_OPTIONS,
-      statusOptions: STATUS_OPTIONS,
+      /** Tipo con su total («Empresas (3)»): reemplaza la línea de resumen que repetía las pestañas. */
+      typeOptions: [
+        { value: 'all', label: 'Todos los tipos' },
+        ...CUSTOMER_TYPES.map((value) => ({ value, label: `${CUSTOMER_TYPE_LABELS[value]} (${customers.filter((c) => c.type === value).length})` })),
+      ],
+      statusTabs: STATUS_TABS.map((tab) => ({
+        ...tab,
+        count: tab.id === 'all' ? customers.length : customers.filter((c) => c.active === (tab.id === 'active')).length,
+      })),
+      /** Ubicación en la barra («Clientes › Activos»). */
+      areaLabel: STATUS_TABS.find((tab) => tab.id === status)?.label ?? 'Todos',
       onSearch: (e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value),
       clearSearch: () => setSearch(''),
       onType: (e: ChangeEvent<HTMLSelectElement>) => setType(e.target.value as 'all' | CustomerType),
-      onStatus: (e: ChangeEvent<HTMLSelectElement>) => setStatus(e.target.value as CustomerStatusFilter),
+      onStatus: (id: CustomerStatusFilter) => setStatus(id),
     },
     canManage,
     canDelete,

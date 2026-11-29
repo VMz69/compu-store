@@ -40,7 +40,7 @@ export function QuotesPage() {
             action={newButton('md', 'quotes.empty.create')}
           />
         ) : (
-          <DataTable headers={HEADERS} {...t('quotes.table')}>
+          <DataTable headers={HEADERS} numberFrom={api.pagination.rangeStart} {...t('quotes.table')}>
             {api.rows.map((row) => (
               <QuoteRow key={row.quote.id} row={row} actions={api} />
             ))}

@@ -49,7 +49,7 @@ export function BillingPage() {
         ) : b.issuedCount === 0 ? (
           <EmptyState icon="fa-solid fa-file-invoice" title="No hay facturas que coincidan." hint="Ajusta la búsqueda o el filtro." />
         ) : (
-          <InvoicesTable issued={b.issued} canInvoice={b.canInvoice} openPreview={b.openPreview} promptVoid={b.promptVoid} />
+          <InvoicesTable issued={b.issued} canInvoice={b.canInvoice} openPreview={b.openPreview} promptVoid={b.promptVoid} numberFrom={b.pagination.rangeStart} />
         )}
       </div>
 

@@ -344,3 +344,34 @@ describe('Precio efectivo: el mismo en admin, tienda y carrito', () => {
     expect((await tienda(conCosto.id)).body.data.precio).toBe('101.70')
   })
 })
+
+describe('Tienda: ofertas vigentes (carrusel)', () => {
+  it('solo vigentes y no pausadas, con sus productos publicados; sin costos ni precios de oferta', async () => {
+    const publicado = await crearProducto(`${PREFIJO} Público`, '100.00', '50.00')
+    const oculto = await crearProducto(`${PREFIJO} Oculto`, '100.00', '50.00')
+    await prisma.producto.update({ where: { id: oculto.id }, data: { publicado: false } })
+    const oferta = (titulo: string, desde: number, hasta: number, extra: object = {}, productoIds = [publicado.id]) =>
+      prisma.oferta.create({
+        data: {
+          titulo: `${TITULO} ${titulo}`, etiqueta: 'PRUEBA', descripcion: 'Campaña de prueba', tipoDescuento: 'porcentaje', valor: '10',
+          inicio: fechaBD(sumarDias(HOY, desde)), fin: fechaBD(sumarDias(HOY, hasta)), ...extra,
+          productos: { create: productoIds.map((productoId) => ({ productoId })) },
+        },
+      })
+    const vigente = await oferta('Vigente', -1, 3, {}, [publicado.id, oculto.id])
+    await oferta('Programada', 2, 9)
+    await oferta('Pausada', -1, 3, { pausada: true })
+    await oferta('Vencida', -9, -2)
+    await oferta('Solo oculto', -1, 3, {}, [oculto.id])
+
+    const res = await request(app).get('/api/v1/tienda/ofertas')
+    expect(res.status).toBe(200)
+    const propias = (res.body.data as { titulo: string }[]).filter((o) => o.titulo.startsWith(TITULO))
+    expect(propias.map((o) => o.titulo)).toEqual([`${TITULO} Vigente`])
+    expect(propias[0]).toEqual({
+      id: vigente.id, titulo: `${TITULO} Vigente`, etiqueta: 'PRUEBA', descripcion: 'Campaña de prueba',
+      tipoDescuento: 'porcentaje', valor: '10.00', fin: sumarDias(HOY, 3), productoIds: [publicado.id],
+    })
+  })
+})
+

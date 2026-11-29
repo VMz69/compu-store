@@ -31,7 +31,7 @@ export function ProductsPage() {
         ) : filters.viewMode === 'grid' ? (
           <ProductGrid items={items} actions={actions} />
         ) : (
-          <ProductTable items={items} actions={actions} />
+          <ProductTable items={items} actions={actions} numberFrom={pagination.rangeStart} />
         )}
       </div>
 

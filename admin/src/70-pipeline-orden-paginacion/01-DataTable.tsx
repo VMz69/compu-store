@@ -22,11 +22,17 @@ interface DataTableProps extends HTMLAttributes<HTMLDivElement> {
   onSort?: (key: string) => void
   /** Prefijo de trazabilidad para los botones de orden (ej. "sales.table.sort"). */
   sortTraceId?: string
+  /**
+   * Número de la primera fila para el índice visual «#» (columna generada por CSS, `tabla-numerada`).
+   * En tablas paginadas = `pagination.rangeStart`. Por defecto 1; la variante `dense` no se numera.
+   */
+  numberFrom?: number
   children: ReactNode
 }
 
 /** Tabla declarativa: encabezados por configuración y filas como componentes hijos. */
-export function DataTable({ headers, dense = false, sort, onSort, sortTraceId, className, children, ...rest }: DataTableProps) {
+export function DataTable({ headers, dense = false, sort, onSort, sortTraceId, numberFrom = 1, className, children, ...rest }: DataTableProps) {
+  const numbered = !dense
   return (
     <div
       className={cn(
@@ -45,6 +51,11 @@ export function DataTable({ headers, dense = false, sort, onSort, sortTraceId, c
           )}
         >
           <tr>
+            {numbered && (
+              <th scope="col" className="py-3 pl-3 pr-0 w-8 text-right" aria-label="Número de fila">
+                #
+              </th>
+            )}
             {headers.map((header) => {
               const sortable = Boolean(header.sortKey && onSort)
               const active = sortable && sort?.key === header.sortKey
@@ -71,7 +82,12 @@ export function DataTable({ headers, dense = false, sort, onSort, sortTraceId, c
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">{children}</tbody>
+        <tbody
+          className={cn('divide-y divide-slate-100 dark:divide-slate-800 font-medium', numbered && 'tabla-numerada')}
+          style={numbered ? { counterReset: `fila ${numberFrom - 1}` } : undefined}
+        >
+          {children}
+        </tbody>
       </table>
     </div>
   )

@@ -19,20 +19,12 @@ const ACTIONS_HEADER: TableHeader = { label: 'Acciones', className: 'px-4 text-r
 export function CustomersPage() {
   const api = useCustomers()
   const headers = api.canManage || api.canDelete ? [...HEADERS, ACTIONS_HEADER] : HEADERS
-  const { summary } = api
 
   return (
     <div className="flex flex-col h-full animate-fade-in" {...t('customers')}>
       <CustomersToolbar filters={api.filters} totalCount={api.totalCount} canManage={api.canManage} openCreate={api.openCreate} />
 
-      <div key={api.pagination.page} className="flex-1 p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-3" {...t('customers.content')}>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-          <b className="text-slate-700 dark:text-slate-200">{summary.total}</b> clientes registrados ·{' '}
-          <b className="text-slate-700 dark:text-slate-200">{summary.companies}</b> empresas ·{' '}
-          <b className="text-slate-700 dark:text-slate-200">{summary.inactive}</b> inactivos. Las compras se calculan
-          con los pedidos facturados o entregados.
-        </p>
-
+      <div key={api.pagination.page} className="flex-1 p-4 sm:p-5 overflow-y-auto custom-scrollbar" {...t('customers.content')}>
         {api.totalCount === 0 ? (
           <EmptyState
             icon="fa-solid fa-address-book"
@@ -41,7 +33,7 @@ export function CustomersPage() {
             action={api.canManage && <Button icon="fa-solid fa-user-plus" size="md" onClick={api.openCreate} {...t('customers.empty.create')}>Registrar cliente</Button>}
           />
         ) : (
-          <DataTable headers={headers} {...t('customers.table')}>
+          <DataTable headers={headers} numberFrom={api.pagination.rangeStart} {...t('customers.table')}>
             {api.rows.map((row) => (
               <CustomerRow key={row.customer.id} row={row} actions={api} />
             ))}

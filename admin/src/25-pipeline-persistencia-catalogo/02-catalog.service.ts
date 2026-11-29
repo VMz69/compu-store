@@ -18,7 +18,7 @@ export { PLACEHOLDER_IMAGE } from '../17-pipeline-ficha-producto/03-productImage
 export const STOCK_FILTER_OPTIONS: SelectOption[] = [
   { value: 'all', label: 'Todos los estados' },
   { value: 'in_stock', label: 'En stock' },
-  { value: 'low_stock', label: 'Stock bajo (≤ pto. reorden)' },
+  { value: 'low_stock', label: 'Stock bajo, ≤ pto. reorden' },
   { value: 'out_of_stock', label: 'Agotados' },
   { value: 'hidden', label: 'Ocultos en Web' },
 ]

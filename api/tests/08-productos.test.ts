@@ -271,13 +271,47 @@ describe('Imágenes (D-17) y limpieza de huérfanas', () => {
   })
 })
 
-describe('Productos: eliminación', () => {
-  it('no elimina un producto con historial de inventario (409) y muestra la alternativa', async () => {
-    const conHistorial = await prisma.producto.findFirstOrThrow({ where: { movimientos: { some: {} } } })
-    const res = await request(app).delete(`/api/v1/admin/productos/${conHistorial.id}`).set(auth)
+describe('Productos: eliminación (eliminable si no tiene ventas)', () => {
+  const crearConStock = async (sufijo: string, stock: number) =>
+    (await request(app).post('/api/v1/admin/productos').set(auth).send(base({ nombre: `${NOMBRE} ${sufijo}`, stock }))).body.data as { id: number }
+  const eliminar = (id: number) => request(app).delete(`/api/v1/admin/productos/${id}`).set(auth)
+
+  it('con stock: 409 y pide ajustarlo a 0', async () => {
+    const { id } = await crearConStock('Con stock', 3)
+    const res = await eliminar(id)
 
     expect(res.status).toBe(409)
-    expect(res.body.error.message).toBe('Tiene historial de inventario: ocúltalo de la tienda y, si corresponde, ajusta su stock a 0.')
+    expect(res.body.error.message).toBe('Ajusta su stock a 0 antes de eliminarlo.')
+    expect(await prisma.producto.count({ where: { id } })).toBe(1)
+  })
+
+  it('con historial de inventario, sin ventas y stock 0: 204 y borra su historial', async () => {
+    const { id } = await crearConStock('Historial', 2)
+    expect((await request(app).post(`/api/v1/admin/productos/${id}/ajustes`).set(auth).send({ delta: -2 })).status).toBe(200)
+    expect(await prisma.movimientoInventario.count({ where: { productoId: id } })).toBe(2)
+
+    expect((await eliminar(id)).status).toBe(204)
+    expect(await prisma.producto.count({ where: { id } })).toBe(0)
+    expect(await prisma.movimientoInventario.count({ where: { productoId: id } })).toBe(0)
+  })
+
+  it('con pedidos o facturas: 409 aunque su stock sea 0', async () => {
+    const { id } = await crearConStock('Vendido', 0)
+    const canal = await prisma.canalVenta.findFirstOrThrow()
+    const pedido = await prisma.pedido.create({
+      data: {
+        clienteNombre: 'Prueba', clienteTelefono: '7000-0000', clienteCorreo: '', ciudad: 'Cojutepeque', canalId: canal.id, canalNombre: canal.nombre,
+        formaPago: 'Efectivo', formaEntrega: 'Retiro', notas: '', total: '1.00',
+        lineas: { create: [{ productoId: id, sku: 'PRB', nombre: 'Prueba', cantidad: 1, precioUnitario: '1.00', importe: '1.00' }] },
+      },
+    })
+    try {
+      const res = await eliminar(id)
+      expect(res.status).toBe(409)
+      expect(res.body.error.message).toBe('Tiene pedidos o facturas: ocúltalo de la tienda en su lugar.')
+    } finally {
+      await prisma.pedido.delete({ where: { id: pedido.id } })
+    }
   })
 
   it('elimina un producto sin movimientos (204) y destruye sus imágenes', async () => {

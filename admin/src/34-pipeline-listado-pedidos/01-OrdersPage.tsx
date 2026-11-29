@@ -42,7 +42,7 @@ export function OrdersPage() {
             />
           )
         ) : (
-          <OrdersTable orders={orders} actions={actions} sort={sort} onSort={onSort} />
+          <OrdersTable orders={orders} actions={actions} sort={sort} onSort={onSort} numberFrom={pagination.rangeStart} />
         )}
       </div>
 

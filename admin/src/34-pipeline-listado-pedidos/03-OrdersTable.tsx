@@ -23,11 +23,13 @@ interface OrdersTableProps {
   actions: OrderActions
   sort: SortState
   onSort: (key: string) => void
+  /** Número de la primera fila de la página (índice visual «#»). */
+  numberFrom?: number
 }
 
-export function OrdersTable({ orders, actions, sort, onSort }: OrdersTableProps) {
+export function OrdersTable({ orders, actions, sort, onSort, numberFrom }: OrdersTableProps) {
   return (
-    <DataTable headers={HEADERS} sort={sort} onSort={onSort} sortTraceId="sales.table.sort" {...t('sales.table')}>
+    <DataTable headers={HEADERS} numberFrom={numberFrom} sort={sort} onSort={onSort} sortTraceId="sales.table.sort" {...t('sales.table')}>
       {orders.map((order) => (
         <OrderRow key={order.id} order={order} actions={actions} />
       ))}

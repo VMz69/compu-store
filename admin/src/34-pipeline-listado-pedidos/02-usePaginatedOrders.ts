@@ -8,7 +8,7 @@ import { sortOrders, type OrderSortKey } from '../35-pipeline-consulta-pedidos/0
 import { useFilteredOrders } from '../35-pipeline-consulta-pedidos/00-director-consulta-pedidos'
 
 /** Tamaños de página de la tabla de pedidos. */
-export const ORDER_PAGE_SIZES = [5, 10, 25, 50]
+export const ORDER_PAGE_SIZES = [5, 10, 25, 50, 75, 100]
 
 /**
  * Pedidos filtrados por pestaña de estado y búsqueda en tiempo real, ordenados por columna y paginados.

@@ -82,3 +82,30 @@ export const editarMarca = (
 ) => prisma.marca.update({ where: { slug }, data: definidos(datos), include: CONTEO_TODOS })
 
 export const eliminarMarca = (slug: string) => prisma.marca.delete({ where: { slug } })
+
+/* ---------- Ranking de la tienda (pedidos) ---------- */
+
+/**
+ * Pedidos distintos por categoría o marca, sin eliminados ni cancelados (orden de la navegación del store).
+ * Lectura directa de `pedidos` y `pedidos_lineas`, como `contarVentas` en productos: pedidos depende de
+ * catálogo, así que importar su director sería un ciclo. Solo se usa para ordenar; el conteo no se publica.
+ */
+export async function pedidosPor(campo: 'categoria' | 'marca'): Promise<Map<number, number>> {
+  const filas =
+    campo === 'categoria'
+      ? await prisma.$queryRaw<{ id: number; total: bigint }[]>`
+          SELECT pr.categoriaId AS id, COUNT(DISTINCT lp.pedidoId) AS total
+          FROM pedidos_lineas lp JOIN productos pr ON pr.id = lp.productoId JOIN pedidos pe ON pe.id = lp.pedidoId
+          WHERE pe.eliminadoEn IS NULL AND pe.estado <> 'cancelado' GROUP BY pr.categoriaId`
+      : await prisma.$queryRaw<{ id: number; total: bigint }[]>`
+          SELECT pr.marcaId AS id, COUNT(DISTINCT lp.pedidoId) AS total
+          FROM pedidos_lineas lp JOIN productos pr ON pr.id = lp.productoId JOIN pedidos pe ON pe.id = lp.pedidoId
+          WHERE pe.eliminadoEn IS NULL AND pe.estado <> 'cancelado' GROUP BY pr.marcaId`
+  return new Map(filas.map((f) => [Number(f.id), Number(f.total)]))
+}
+
+/** Todas las categorías (o marcas activas) con sus productos publicados: base del ranking público. */
+export const baseRanking = (campo: 'categoria' | 'marca') =>
+  campo === 'categoria'
+    ? prisma.categoria.findMany({ select: { id: true, nombre: true, ...CONTEO_PUBLICADOS } })
+    : prisma.marca.findMany({ where: { activa: true }, select: { id: true, nombre: true, ...CONTEO_PUBLICADOS } })

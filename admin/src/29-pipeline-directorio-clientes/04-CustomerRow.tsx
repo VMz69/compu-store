@@ -42,7 +42,7 @@ export function CustomerRow({ row, actions }: CustomerRowProps) {
       </td>
       <td className="py-3 px-3 text-slate-600 dark:text-slate-300">{c.city || '—'}</td>
       <td className="py-3 px-3 text-right tabular-nums">
-        <p className="font-black text-slate-800 dark:text-slate-100">{formatCurrency(stats.totalSpent)}</p>
+        <p className="font-black text-slate-800 dark:text-slate-100" title="Compras: pedidos facturados o entregados">{formatCurrency(stats.totalSpent)}</p>
         <p className="text-[10px] text-slate-400">
           {stats.orderCount} pedido{stats.orderCount === 1 ? '' : 's'}
           {stats.lastOrderDate && ` · último ${stats.lastOrderDate.slice(0, 10)}`}

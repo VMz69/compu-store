@@ -30,6 +30,17 @@ export const listar = (paginacion: Paginacion) =>
     prisma.oferta.count(),
   ])
 
+/**
+ * Tienda (carrusel): vigentes hoy —no pausadas e `inicio ≤ hoy ≤ fin`— con solo sus productos publicados.
+ * Lee `productos.publicado` por la relación (ofertas no importa catálogo). Las que terminan antes, primero.
+ */
+export const vigentesPublicas = (hoy: Date) =>
+  prisma.oferta.findMany({
+    where: { pausada: false, inicio: { lte: hoy }, fin: { gte: hoy } },
+    orderBy: [{ fin: 'asc' }, { id: 'asc' }],
+    include: { productos: { where: { producto: { publicado: true } }, select: { productoId: true }, orderBy: { productoId: 'asc' } } },
+  })
+
 export const buscar = (id: number, cliente: Tx | typeof prisma = prisma) =>
   cliente.oferta.findUnique({ where: { id }, include: CON_PRODUCTOS })
 

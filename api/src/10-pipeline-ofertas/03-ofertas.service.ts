@@ -22,6 +22,21 @@ export interface OfertaDto {
 
 export type EstadoOferta = 'vigente' | 'programada' | 'pausada' | 'vencida'
 
+/**
+ * Oferta pública (carrusel del store, pulido previo a L19): solo campaña y descuento. Sin costos, márgenes,
+ * fechas de inicio ni estado; los precios de oferta ya llegan con cada producto (precio efectivo).
+ */
+export interface OfertaPublicaDto {
+  id: number
+  titulo: string
+  etiqueta: string
+  descripcion: string
+  tipoDescuento: TipoDescuento
+  valor: string
+  fin: string
+  productoIds: number[]
+}
+
 /* ---------- Fechas de calendario ---------- */
 
 /** `YYYY-MM-DD` ↔ columna DATE (medianoche UTC, sin zona: es una fecha de calendario). */
@@ -118,6 +133,23 @@ export async function listarOfertas(paginacion: Paginacion): Promise<{ data: Ofe
 }
 
 export const obtenerOferta = async (id: number): Promise<OfertaDto> => aDto(await exigirOferta(id))
+
+/** Tienda: ofertas vigentes hoy con al menos un producto publicado. */
+export async function listarVigentesPublicas(): Promise<OfertaPublicaDto[]> {
+  const filas = await repo.vigentesPublicas(aFechaBD(hoyNegocio()))
+  return filas
+    .filter((o) => o.productos.length > 0)
+    .map((o) => ({
+      id: o.id,
+      titulo: o.titulo,
+      etiqueta: o.etiqueta,
+      descripcion: o.descripcion,
+      tipoDescuento: o.tipoDescuento,
+      valor: o.valor.toFixed(2),
+      fin: aFechaTexto(o.fin),
+      productoIds: o.productos.map((p) => p.productoId),
+    }))
+}
 
 export async function crearOferta(datos: CrearOferta): Promise<OfertaDto> {
   const hoy = hoyNegocio()

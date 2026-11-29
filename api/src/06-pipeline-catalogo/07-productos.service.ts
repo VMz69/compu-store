@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { ProveedorImagenes } from '../03-pipeline-conexiones/00-director-conexiones.js'
 import { ErrorApp, meta, rango, type Paginacion } from '../04-pipeline-http/00-director-http.js'
-import { liberarVencidas, registrarExistenciasIniciales, type ExistenciasIniciales } from '../07-pipeline-inventario/00-director-inventario.js'
+import { eliminarHistorial, liberarVencidas, registrarExistenciasIniciales, type ExistenciasIniciales } from '../07-pipeline-inventario/00-director-inventario.js'
 import { hoyNegocio, precioEfectivo, type PrecioEfectivo } from '../10-pipeline-ofertas/00-director-ofertas.js'
 import type { ConsultaTienda, CrearProducto, EditarProducto } from './06-productos.schema.js'
 import { slugUnico, type Pagina } from './03-taxonomia.service.js'
@@ -93,7 +93,8 @@ const aAdmin = (p: repo.ProductoDetalle, resenas: ResumenResenas): ProductoAdmin
 
 /* ---------- Reglas ---------- */
 
-const MENSAJE_CON_HISTORIAL = 'Tiene historial de inventario: ocúltalo de la tienda y, si corresponde, ajusta su stock a 0.'
+const MENSAJE_CON_VENTAS = 'Tiene pedidos o facturas: ocúltalo de la tienda en su lugar.'
+const MENSAJE_CON_STOCK = 'Ajusta su stock a 0 antes de eliminarlo.'
 
 /** SKU automático cuando el admin no indica uno (equivale al id del admin, `PRD-###`). */
 const skuAutomatico = (id: number) => `PRD-${String(id).padStart(3, '0')}`
@@ -261,11 +262,20 @@ export async function publicar(id: number, publicado: boolean): Promise<Producto
   return obtener(id)
 }
 
-/** Solo sin historial de inventario (§3.2: la eliminación se restringe si hay referencias). */
+/**
+ * Eliminable si no tiene ventas (pulido previo a L19; antes bastaba un movimiento para impedirlo):
+ * sin pedidos ni facturas que lo citen (§3.2) y con stock y reservado en 0. Su historial de inventario
+ * se borra con él; cotizaciones y reseñas conservan su snapshot (FK SetNull) y las ofertas lo sueltan.
+ * Las FK `Restrict` de pedidos y facturas siguen como red de seguridad.
+ */
 export async function eliminar(proveedor: ProveedorImagenes, id: number): Promise<void> {
   const actual = await exigirProducto(id)
-  if ((await repo.contarMovimientos(id)) > 0) throw new ErrorApp('CONFLICT', 409, MENSAJE_CON_HISTORIAL)
-  await repo.transaccion((tx) => repo.eliminar(tx, id))
+  if ((await repo.contarVentas(id)) > 0) throw new ErrorApp('CONFLICT', 409, MENSAJE_CON_VENTAS)
+  if (actual.stock > 0 || actual.reservado > 0) throw new ErrorApp('CONFLICT', 409, MENSAJE_CON_STOCK)
+  await repo.transaccion(async (tx) => {
+    await eliminarHistorial(tx, id)
+    await repo.eliminar(tx, id)
+  })
   await imagenes.destruir(
     proveedor,
     actual.imagenes.filter((img): img is typeof img & { publicId: string } => img.publicId !== null),

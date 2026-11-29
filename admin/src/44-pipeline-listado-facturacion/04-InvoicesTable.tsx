@@ -17,12 +17,15 @@ const HEADERS: TableHeader[] = [
   { label: 'Acciones', className: 'px-4 text-right' },
 ]
 
-type InvoicesTableProps = Pick<BillingApi, 'issued' | 'canInvoice' | 'openPreview' | 'promptVoid'>
+type InvoicesTableProps = Pick<BillingApi, 'issued' | 'canInvoice' | 'openPreview' | 'promptVoid'> & {
+  /** Número de la primera fila de la página (índice visual «#»). */
+  numberFrom?: number
+}
 
 /** Registro de facturas emitidas. Anular repone stock y reabre el pedido. */
-export function InvoicesTable({ issued, canInvoice, openPreview, promptVoid }: InvoicesTableProps) {
+export function InvoicesTable({ issued, canInvoice, openPreview, promptVoid, numberFrom }: InvoicesTableProps) {
   return (
-    <DataTable headers={HEADERS} {...t('billing.issued.table')}>
+    <DataTable headers={HEADERS} numberFrom={numberFrom} {...t('billing.issued.table')}>
       {issued.map(({ invoice: inv, totals }) => (
         <tr key={inv.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors" {...t(`billing.issued.row.${inv.internalId}`)}>
           <td className="py-3 px-4">

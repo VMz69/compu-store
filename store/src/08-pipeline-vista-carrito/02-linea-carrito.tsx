@@ -30,7 +30,7 @@ export const CartItem = ({ item, onIncrement, onDecrement, onRemove }: CartItemP
 
       <div className="flex-1 min-w-0 text-center sm:text-left">
         <span className="text-[10px] uppercase font-bold text-brand">
-          {item.product.category}
+          {item.product.categoryName ?? item.product.category}
         </span>
         <Link
           to={`/product/${item.product.id}`}

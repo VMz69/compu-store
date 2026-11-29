@@ -14,7 +14,7 @@ import { useBillingStore } from '../47-pipeline-persistencia-facturas/00-directo
 import type { Invoice, InvoiceStatus } from '../47-pipeline-persistencia-facturas/03-types'
 
 export type BillingTab = 'pending' | 'issued'
-export const INVOICE_PAGE_SIZES = [10, 25, 50]
+export const INVOICE_PAGE_SIZES = [10, 25, 50, 75, 100]
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'Todos los estados' },

@@ -23,6 +23,12 @@ interface ListToolbarProps {
   action?: ReactNode
   /** Id de trazabilidad de la barra (ej. "sales.toolbar"). */
   traceId: string
+  /**
+   * Variante de buscador expandido (Productos): una línea con el buscador ocupando el espacio libre y,
+   * a su derecha, filtros, auxiliar y acción (bajo `@2xl` el buscador toma su propia fila). Si hay áreas,
+   * van en una segunda fila a todo el ancho.
+   */
+  expandedSearch?: boolean
 }
 
 /**
@@ -39,7 +45,7 @@ interface ListToolbarProps {
  * en filas de ancho completo —áreas y filtros (los filtros se reparten el ancho) y, debajo,
  * buscador a todo el ancho con el auxiliar y la acción—; desde `@4xl`, una sola fila.
  */
-export function ListToolbar({ back, context, tabs, filters, aside, search, action, traceId }: ListToolbarProps) {
+export function ListToolbar({ back, context, tabs, filters, aside, search, action, traceId, expandedSearch = false }: ListToolbarProps) {
   return (
     <div
       className="@container px-3 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2"
@@ -62,21 +68,35 @@ export function ListToolbar({ back, context, tabs, filters, aside, search, actio
           )}
         </div>
       )}
-      {(tabs || filters) && (
-        <div className="flex flex-wrap items-center gap-2 w-full @4xl:w-auto min-w-0">
-          {tabs && <div className="max-w-full min-w-0">{tabs}</div>}
-          {filters && (
-            <div className="flex grow flex-wrap items-center gap-2 min-w-0 *:grow *:basis-36 @4xl:grow-0 @4xl:*:grow-0 @4xl:*:basis-auto">
-              {filters}
+      {expandedSearch ? (
+        <>
+          <div className="basis-full flex flex-wrap items-center justify-end gap-2 min-w-0">
+            <div className="basis-full @2xl:basis-0 grow min-w-0">{search}</div>
+            {filters}
+            {aside && <div className="flex items-center gap-2 shrink-0">{aside}</div>}
+            {action && <div className="shrink-0">{action}</div>}
+          </div>
+          {tabs && <div className="basis-full min-w-0">{tabs}</div>}
+        </>
+      ) : (
+        <>
+          {(tabs || filters) && (
+            <div className="flex flex-wrap items-center gap-2 w-full @4xl:w-auto min-w-0">
+              {tabs && <div className="max-w-full min-w-0">{tabs}</div>}
+              {filters && (
+                <div className="flex grow flex-wrap items-center gap-2 min-w-0 *:grow *:basis-36 @4xl:grow-0 @4xl:*:grow-0 @4xl:*:basis-auto">
+                  {filters}
+                </div>
+              )}
             </div>
           )}
-        </div>
+          <div className="flex items-center gap-2 w-full @4xl:w-auto @4xl:ml-auto min-w-0">
+            {aside && <div className="flex items-center gap-2 shrink-0">{aside}</div>}
+            <div className="flex-1 @4xl:flex-none min-w-0">{search}</div>
+            {action && <div className="shrink-0">{action}</div>}
+          </div>
+        </>
       )}
-      <div className="flex items-center gap-2 w-full @4xl:w-auto @4xl:ml-auto min-w-0">
-        {aside && <div className="flex items-center gap-2 shrink-0">{aside}</div>}
-        <div className="flex-1 @4xl:flex-none min-w-0">{search}</div>
-        {action && <div className="shrink-0">{action}</div>}
-      </div>
     </div>
   )
 }

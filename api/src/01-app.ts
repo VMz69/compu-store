@@ -13,7 +13,7 @@ import {
 import { crearRouterAdminInventario } from './07-pipeline-inventario/00-director-inventario.js'
 import { crearRouterAjustes, crearRouterTienda } from './08-pipeline-tienda/00-director-tienda.js'
 import { crearRouterClientes } from './09-pipeline-clientes/00-director-clientes.js'
-import { crearRouterAdminOfertas } from './10-pipeline-ofertas/00-director-ofertas.js'
+import { crearRouterAdminOfertas, crearRouterTiendaOfertas } from './10-pipeline-ofertas/00-director-ofertas.js'
 import { conectarReservas, crearRouterAjustesVentas, crearRouterPedidos } from './11-pipeline-pedidos/00-director-pedidos.js'
 import { crearRouterFacturas } from './12-pipeline-facturacion/00-director-facturacion.js'
 import { crearRouterCotizaciones } from './13-pipeline-cotizaciones/00-director-cotizaciones.js'
@@ -77,7 +77,7 @@ export function crearApp({ pingBD, identidad, imagenes, origenes, extender }: De
   app.use('/api/v1/admin', admin)
 
   // /api/v1/tienda/* es público y de solo lectura.
-  app.use('/api/v1/tienda', crearRouterTiendaTaxonomia(), crearRouterTiendaProductos(), crearRouterTienda(), crearRouterTiendaResenas())
+  app.use('/api/v1/tienda', crearRouterTiendaTaxonomia(), crearRouterTiendaProductos(), crearRouterTienda(), crearRouterTiendaResenas(), crearRouterTiendaOfertas())
 
   extender?.(app)
 

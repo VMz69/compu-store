@@ -20,6 +20,14 @@ export interface MarcaPublicaDto {
   totalProductos: number
 }
 
+/**
+ * Tienda: posición por pedidos (1 = la más pedida; sin eliminados ni cancelados). Empate o sin pedidos:
+ * más productos publicados y luego el nombre. Solo la posición, nunca el conteo (endpoint público).
+ */
+export interface ConRanking {
+  ranking: number
+}
+
 export interface MarcaDto extends MarcaPublicaDto {
   activa: boolean
   creadaEn: string
@@ -65,11 +73,29 @@ export async function slugUnico(nombre: string, respaldo: string, existentes: (p
 
 const noEncontrada = (tipo: 'La categoría' | 'La marca', slug: string) => new ErrorApp('NOT_FOUND', 404, `${tipo} "${slug}" no existe.`)
 
+/** Posición de cada id por pedidos → productos publicados → nombre (sobre todas, no solo la página). */
+async function ranking(campo: 'categoria' | 'marca'): Promise<Map<number, number>> {
+  const [pedidos, base] = await Promise.all([repo.pedidosPor(campo), repo.baseRanking(campo)])
+  const orden = [...base].sort(
+    (a, b) =>
+      (pedidos.get(b.id) ?? 0) - (pedidos.get(a.id) ?? 0) ||
+      b._count.productos - a._count.productos ||
+      a.nombre.localeCompare(b.nombre, 'es'),
+  )
+  return new Map(orden.map((fila, i) => [fila.id, i + 1]))
+}
+
 /* ---------- Categorías ---------- */
 
 export async function listarCategorias(paginacion: Paginacion, publico: boolean): Promise<Pagina<CategoriaDto>> {
   const [filas, total] = await repo.listarCategorias(rango(paginacion), publico)
   return { data: filas.map(aCategoria), meta: meta(paginacion, total) }
+}
+
+/** Tienda: como el admin, pero con productos publicados y la posición por pedidos (`ranking`). */
+export async function listarCategoriasPublicas(paginacion: Paginacion): Promise<Pagina<CategoriaDto & ConRanking>> {
+  const [[filas, total], posiciones] = await Promise.all([repo.listarCategorias(rango(paginacion), true), ranking('categoria')])
+  return { data: filas.map((c) => ({ ...aCategoria(c), ranking: posiciones.get(c.id) ?? posiciones.size + 1 })), meta: meta(paginacion, total) }
 }
 
 export async function obtenerCategoria(slug: string): Promise<CategoriaDto> {
@@ -111,9 +137,9 @@ export async function listarMarcas(paginacion: Paginacion): Promise<Pagina<Marca
 }
 
 /** Tienda: solo marcas activas, contando solo productos publicados. */
-export async function listarMarcasPublicas(paginacion: Paginacion): Promise<Pagina<MarcaPublicaDto>> {
-  const [filas, total] = await repo.listarMarcas(rango(paginacion), true)
-  return { data: filas.map(aMarcaPublica), meta: meta(paginacion, total) }
+export async function listarMarcasPublicas(paginacion: Paginacion): Promise<Pagina<MarcaPublicaDto & ConRanking>> {
+  const [[filas, total], posiciones] = await Promise.all([repo.listarMarcas(rango(paginacion), true), ranking('marca')])
+  return { data: filas.map((m) => ({ ...aMarcaPublica(m), ranking: posiciones.get(m.id) ?? posiciones.size + 1 })), meta: meta(paginacion, total) }
 }
 
 export async function obtenerMarca(slug: string): Promise<MarcaDto> {

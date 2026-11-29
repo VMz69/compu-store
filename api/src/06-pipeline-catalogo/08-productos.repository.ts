@@ -196,7 +196,12 @@ export const productoConSku = (sku: string, exceptoId?: number) =>
 export const slugsDeProducto = async (prefijo: string) =>
   (await prisma.producto.findMany({ where: { slug: { startsWith: prefijo } }, select: { slug: true } })).map((p) => p.slug)
 
-export const contarMovimientos = (productoId: number) => prisma.movimientoInventario.count({ where: { productoId } })
+/**
+ * Pedidos y facturas que citan el producto. Lectura directa de sus tablas (como `resenas` en L17):
+ * pedidos y facturación dependen de catálogo, así que importar sus directores sería un ciclo.
+ */
+export const contarVentas = async (productoId: number): Promise<number> =>
+  (await prisma.lineaPedido.count({ where: { productoId } })) + (await prisma.lineaFactura.count({ where: { productoId } }))
 
 /* ---------- Escritura (dentro de una transacción) ---------- */
 

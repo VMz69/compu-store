@@ -124,6 +124,10 @@ export const fijarCantidadLote = (tx: Tx, id: number, cantidad: number) =>
 export const eliminarLotes =(tx: Tx, ids: number[]) =>
   ids.length === 0 ? Promise.resolve() : tx.lote.deleteMany({ where: { id: { in: ids } } }).then(() => undefined)
 
+/** Historial completo de un producto (se borra solo al eliminar un producto sin ventas). */
+export const eliminarMovimientos = (tx: Tx, productoId: number) =>
+  tx.movimientoInventario.deleteMany({ where: { productoId } }).then(() => undefined)
+
 export const registrarMovimientos = (tx: Tx, movimientos: MovimientoNuevo[]) =>
   movimientos.length === 0 ? Promise.resolve() : tx.movimientoInventario.createMany({ data: movimientos }).then(() => undefined)
 

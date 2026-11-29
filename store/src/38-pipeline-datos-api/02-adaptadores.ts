@@ -1,4 +1,4 @@
-import type { Brand, Category, Product, Review } from '@/00-director-modelos'
+import type { Brand, Category, Product, Review, OfferCampaign } from '@/00-director-modelos'
 import type { StoreConfig } from '@/01-pipeline-identidad-tienda/00-director-identidad-tienda'
 
 /**
@@ -32,6 +32,8 @@ export interface CategoriaApi {
   icono: string
   descripcion: string
   totalProductos: number
+  /** Posición por pedidos (sin eliminados ni cancelados); la API no publica el conteo. */
+  ranking: number
 }
 
 export interface MarcaApi {
@@ -41,6 +43,8 @@ export interface MarcaApi {
   descripcion: string
   icono: string | null
   totalProductos: number
+  /** Posición por pedidos (sin eliminados ni cancelados); la API no publica el conteo. */
+  ranking: number
 }
 
 export interface IdentidadApi {
@@ -94,7 +98,7 @@ export interface ResenaApi {
 /* ---------- Traducción ---------- */
 
 /** Portada genérica para productos sin fotos (no es un dato de negocio). */
-const SIN_IMAGEN = 'https://placehold.co/400x300/f8fafc/94a3b8?text=Sin+imagen'
+export const SIN_IMAGEN = 'https://placehold.co/400x300/f8fafc/94a3b8?text=Sin+imagen'
 const ICONO_MARCA = 'fa-solid fa-tag'
 
 export const aProducto = (p: ProductoApi): Product => ({
@@ -103,6 +107,8 @@ export const aProducto = (p: ProductoApi): Product => ({
   slug: p.slug,
   brand: p.marca.slug,
   category: p.categoria.slug,
+  brandName: p.marca.nombre,
+  categoryName: p.categoria.nombre,
   price: Number(p.precio),
   originalPrice: p.precioAnterior === null ? null : Number(p.precioAnterior),
   stock: p.disponible,
@@ -140,6 +146,7 @@ export const aCategoria = (c: CategoriaApi): Category => ({
   slug: c.slug,
   icon: c.icono,
   description: c.descripcion,
+  rank: c.ranking,
 })
 
 export const aMarca = (m: MarcaApi): Brand => ({
@@ -148,6 +155,7 @@ export const aMarca = (m: MarcaApi): Brand => ({
   slug: m.slug,
   icon: m.icono ?? ICONO_MARCA,
   description: m.descripcion,
+  rank: m.ranking,
 })
 
 /**
@@ -181,3 +189,27 @@ export const aIdentidad = (i: IdentidadApi): StoreConfig => {
     currency: { code: i.moneda.codigo, symbol: i.moneda.simbolo, locale: i.moneda.locale },
   }
 }
+
+/** Oferta vigente pública (L12 + pulido previo a L19). */
+export interface OfertaApi {
+  id: number
+  titulo: string
+  etiqueta: string
+  descripcion: string
+  tipoDescuento: 'porcentaje' | 'monto'
+  valor: string
+  fin: string
+  productoIds: number[]
+}
+
+export const aOferta = (o: OfertaApi): OfferCampaign => ({
+  id: o.id,
+  title: o.titulo,
+  badge: o.etiqueta,
+  description: o.descripcion,
+  discountType: o.tipoDescuento === 'porcentaje' ? 'percent' : 'amount',
+  value: Number(o.valor),
+  endsAt: o.fin,
+  productIds: o.productoIds,
+})
+
