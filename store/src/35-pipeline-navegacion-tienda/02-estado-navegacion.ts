@@ -8,13 +8,6 @@ import { FOOTER_LINKS } from './01-enlaces-navegacion.config'
 /** Límites de la navegación: barra de escritorio (5) y panel «Explorar» / menú móvil (10). */
 export const NAV_LIMITS = { quick: 5, menu: 10 } as const
 
-/** Marca genérica («Otras»): fuera de las listas cortas de navegación; sigue en «Ver todas las marcas». */
-const GENERIC_BRAND = 'otras'
-
-/** Más pedidas primero (`rank` de la API); sin posición, al final por nombre. */
-const byRank = <T extends { rank?: number; name: string }>(items: T[]): T[] =>
-  [...items].sort((a, b) => (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, 'es'))
-
 /** Ruta activa para un destino exacto o para cualquiera de sus subrutas. */
 const matches = (pathname: string, exact: string[], prefixes: string[] = []) =>
   exact.includes(pathname) || prefixes.some((prefix) => pathname.startsWith(prefix))
@@ -26,9 +19,7 @@ const matches = (pathname: string, exact: string[], prefixes: string[] = []) =>
 export const useNavbar = () => {
   const navRef = useRef<HTMLElement | null>(null)
   const { pathname } = useLocation()
-  const { categoriesWithCounts, brandsWithCounts } = useCatalogStats()
-  const rankedCategories = useMemo(() => byRank(categoriesWithCounts), [categoriesWithCounts])
-  const rankedBrands = useMemo(() => byRank(brandsWithCounts.filter((b) => b.slug !== GENERIC_BRAND)), [brandsWithCounts])
+  const { categoriesWithCounts, brandsWithCounts, rankedCategories, rankedBrands } = useCatalogStats()
 
   const isExploreMenuOpen = useUIStore((state) => state.isExploreMenuOpen)
   const isMobileMenuOpen = useUIStore((state) => state.isMobileMenuOpen)
@@ -71,12 +62,12 @@ export const useNavbar = () => {
 
 /** Pie de página: enlaces fijos con las 2 categorías más pedidas después de «Marcas Oficiales». */
 export const useFooterLinks = () => {
-  const { categoriesWithCounts } = useCatalogStats()
+  const { rankedCategories } = useCatalogStats()
   return useMemo(() => {
-    const top = byRank(categoriesWithCounts)
+    const top = rankedCategories
       .slice(0, 2)
       .map((c) => ({ label: c.name, to: `/category/${c.slug}` }))
     const marcas = FOOTER_LINKS.findIndex((link) => link.to === '/brands') + 1
     return [...FOOTER_LINKS.slice(0, marcas), ...top, ...FOOTER_LINKS.slice(marcas)]
-  }, [categoriesWithCounts])
+  }, [rankedCategories])
 }

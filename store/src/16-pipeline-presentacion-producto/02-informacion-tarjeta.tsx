@@ -18,10 +18,10 @@ export const ProductCardInfo = ({ product }: { product: Product }) => {
     >
       <div className="flex items-center gap-2">
         <span className="text-[10px] font-bold uppercase tracking-wider text-brand bg-brand-50 dark:bg-brand-950/60 px-2 py-0.5 rounded-full">
-          {product.brand}
+          {product.brandName ?? product.brand}
         </span>
         <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-          {product.category}
+          {product.categoryName ?? product.category}
         </span>
       </div>
 

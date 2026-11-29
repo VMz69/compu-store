@@ -46,3 +46,12 @@ export function crearRouterAdminOfertas(): Router {
 
   return router
 }
+
+/** Lectura pública (se monta bajo /api/v1/tienda): ofertas vigentes para el carrusel del store. */
+export function crearRouterTiendaOfertas(): Router {
+  const router = Router()
+  router.get('/ofertas', async (_req, res) => {
+    res.json({ data: await servicio.listarVigentesPublicas() })
+  })
+  return router
+}

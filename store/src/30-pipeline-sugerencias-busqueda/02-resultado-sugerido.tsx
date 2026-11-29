@@ -44,7 +44,7 @@ export const SearchResultItem = ({ product, onSelect, onAddToCart }: SearchResul
 
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              {product.brand}
+              {product.brandName ?? product.brand}
             </span>
             <span className="block truncate text-sm font-bold text-slate-800 dark:text-slate-100">
               {product.name}

@@ -6,6 +6,8 @@ const SOURCE = 'src/26-pipeline-presentacion-portada/03-carrusel-promociones.tsx
 
 export const HeroSlider = () => {
   const { promotion, activeSlide, total, goTo, next, prev, pause, resume } = useHeroSlider()
+  // Sin ofertas ni categorías (p. ej. BD recién desplegada) no hay diapositivas que mostrar.
+  if (!promotion) return null
 
   return (
     <div
@@ -35,7 +37,7 @@ export const HeroSlider = () => {
           </p>
           <div className="pt-1 sm:pt-2 flex flex-wrap gap-2.5 sm:gap-3 justify-center md:justify-start">
             <Link
-              to={`/category/${promotion.targetCategory}`}
+              to={promotion.ctaTo}
               className="bg-white text-brand-dark hover:bg-slate-100 font-bold py-2.5 sm:py-3 px-5 sm:px-6 rounded-full text-xs shadow-md transition-all flex items-center gap-2"
               {...uiMeta({
                 id: 'home.hero.cta-category',

@@ -10,10 +10,11 @@ import { uiMeta } from '@/04-trazabilidad-ui'
 
 const SOURCE = 'src/27-pipeline-inicio/04-vista-inicio.tsx'
 /** Las vitrinas de portada muestran 4 productos: se fijan en 4 columnas para no dejar huecos. */
-const SHOWCASE_GRID = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6'
+/** 4 productos: 2×2 y 4×1 (a 3 columnas quedaba uno suelto). */
+const SHOWCASE_GRID = 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6'
 
 export const Home = () => {
-  const { categoriesWithCounts, brandsWithCounts, featuredProducts, dealProducts } = useHomeData()
+  const { topCategories, topBrands, featuredProducts, dealProducts } = useHomeData()
 
   return (
     <div className="space-y-8 sm:space-y-12">
@@ -25,9 +26,18 @@ export const Home = () => {
           title="Categorías de Productos"
           subtitle="Selección organizada para encontrar justo lo que buscas"
           traceId="home.categories.heading"
+          action={
+            <Link
+              to="/categories"
+              className="text-xs font-bold text-brand hover:underline"
+              {...uiMeta({ id: 'home.categories.all', component: 'Home', source: SOURCE })}
+            >
+              Ver todas las categorías <i className="fa-solid fa-arrow-right text-[10px] ml-1" />
+            </Link>
+          }
         />
-        <div className="grid grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
-          {categoriesWithCounts.map((category) => (
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-4">
+          {topCategories.map((category) => (
             <CategoryTile key={category.id} category={category} />
           ))}
         </div>
@@ -49,7 +59,7 @@ export const Home = () => {
           }
         />
         <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
-          {brandsWithCounts.map((brand) => (
+          {topBrands.map((brand) => (
             <BrandTile key={brand.id} brand={brand} />
           ))}
         </div>

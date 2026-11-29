@@ -11,9 +11,9 @@ interface ProductSpecsTabProps {
 
 export const ProductSpecsTab = ({ product, availableStock }: ProductSpecsTabProps) => {
   const rows = [
-    ['Fabricante / Marca', product.brand],
+    ['Fabricante / Marca', product.brandName ?? product.brand],
     ['Modelo Oficial', product.name],
-    ['Categoría / Tipo', product.category],
+    ['Categoría / Tipo', product.categoryName ?? product.category],
     ['Código SKU de Inventario', formatSku(product.id)],
     ['Condición de Hardware', '100% Original | Pruebas de estrés superadas'],
     ['Disponibilidad en Tienda', `${availableStock} unidad(es) lista(s) para entrega`],
