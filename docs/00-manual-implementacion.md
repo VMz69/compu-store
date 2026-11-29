@@ -162,7 +162,7 @@ Los nombres son orientativos: los definitivos se fijan en el plan de cada lote. 
 ```text
 L00 → L01 → L02 → L03 → L04 → L05 → L06 → L07   (Fase A · tag v1.0-fase-a)
                                             ↓
-L09 → L10 → L11 → L12 → L13 → L14 → L15 → L16 → L18 → L19   (Fase B + despliegue final)
+L09 → L10 → L11 → L12 → L13 → L14 → L15 → L16 → L18 → L19A → L19B   (Fase B + despliegue final)
                └──────────── L17 (después de L09) ─┘
                                             ┆
                     L08 (contingencia: solo si B no se completa a tiempo)
@@ -276,13 +276,22 @@ L13, L14 y L15 forman el **circuito comercial indivisible**: su UI se habilita e
 - La 44 (mantenimiento desde la UI) queda fuera de alcance (D-09): no se crea `16-mantenimiento` y el código deshabilitado del admin no se toca.
 - **Cierre:** ninguna vista del admin queda bloqueada; regresión completa y tag `v2.0-fase-b`.
 
-**L19 — Despliegue final** · *sin funcionalidades nuevas; tareas de L08 aplicadas a A + B*
-- Railway: API + MariaDB 11.8 (D-02), con migraciones y seed en producción. Vercel: `/admin` y `/store` como proyectos separados, con `VITE_API_URL`.
-- CORS final (orígenes de producción), Open Graph para WhatsApp, y `title` y `description` de `index.html` desde la identidad (deuda de L07B).
-- Respaldo en producción con una restauración verificada (D-08).
-- Vistas: ninguna queda «pendiente», porque B las conecta todas; sin escrituras simuladas en producción. División del bundle del admin (aviso > 500 kB, L03).
+**L19 — Despliegue final** · *sin funcionalidades nuevas; tareas de L08 aplicadas a A + B* · se divide en L19A y L19B (29-11-2026, decisión del propietario)
+
+**L19A — Despliegue de la entrega con la BD de demostración**
+- Railway: API (Root Directory `/api`, pnpm, `api/railway.json` con `preDeployCommand: pnpm db:desplegar`, healthcheck en `/api/v1/health` y `PORT` del entorno) + MariaDB 11.8 (D-02). Vercel: `admin` y `store` como proyectos separados, con `VITE_API_URL` y, en el admin, `VITE_STORE_URL`. CORS con los 2 orígenes de Vercel; dominio del admin autorizado en Firebase (mismo proyecto que desarrollo).
+- BD: la de desarrollo **tal como está** (inventario real, datos demo, usuarios y configuración), trasladada con `pnpm db:respaldar` + `pnpm db:restaurar` contra la URL pública de Railway (incluye `_prisma_migrations`); después solo `migrate deploy`, **nunca `db:sembrar`**.
+- Respaldo en producción con una restauración verificada (D-08): restaurar en Railway y respaldar desde Railway, con `migrate status` al día.
+- Rutas de los frontends: el admin usa `vercel.json` (reescritura a `index.html`); el store usa `HashRouter` y no lo necesita.
 - Checklist de aceptación de A + B: 2 cuentas seguras y RBAC, vistas reales, cambios del admin reflejados en la tienda, carrito + WhatsApp validados, circuito pedido → reserva → factura → stock, sin escrituras simuladas y respaldos verificables.
-- **Cierre:** A + B en producción y aceptadas, con el tag `v2.1-produccion`.
+- **Cierre:** A + B publicadas con la BD de demostración y aceptadas para la entrega.
+
+**L19B — Operación real con base vacía**
+- Reemplazar la BD de demostración por una vacía: importador formal del catálogo (base: `api/respaldos/importar-inventario-20261129.mts`), seed de producción sin catálogo demo y catálogo demo solo para las pruebas.
+- Open Graph completo para WhatsApp y `title` y `description` de `index.html` desde la identidad (deuda de L07B).
+- División del bundle del admin (aviso > 500 kB, L03).
+- Vistas: ninguna queda «pendiente»; sin escrituras simuladas en producción. Respaldo en producción verificado (D-08) sobre la BD nueva.
+- **Cierre:** A + B en producción con datos reales y aceptadas, con el tag `v2.1-produccion`.
 
 **Cobertura:** A = 01, 05, 06–11, 13, 45–52, 55–64 (27) · B = 02–04, 12, 14–43 (excepto 13), 53, 54 (36) · **Total: 63 implementadas + 1 excluida por decisión (44, D-09)** de las 64 inventariadas. Motivo de la exclusión: la vista de mantenimiento ya no aparece en la UI actual (sin ruta ni exportación) y los respaldos quedan cubiertos por los scripts de L02 y por L19 (D-08). L08 (contingencia) y L19 (despliegue final) no agregan funcionalidades.
 
@@ -338,8 +347,8 @@ L13, L14 y L15 forman el **circuito comercial indivisible**: su UI se habilita e
 | L17 | B | 40, 41, 53, 54 | Completado (L17A: API, 461 pruebas · L17B: admin y store conectados; solo se ven las reseñas aprobadas; demostración manual confirmada por el propietario, 27-11-2026) | `feat(L17A)` + `feat(L17B)` · 27-11-2026 · rama `feat/api` |
 | L18 | B | 17, 28 · cierre (44 excluida, D-09) | Completado (468 pruebas; admin y store con `build`, `lint` y madge en verde; el propietario cerró el lote sin demostración manual, 27-11-2026; tag `v2.0-fase-b`) | `feat(L18)` · 27-11-2026 · rama `feat/api` |
 | Pulido | A + B | ajustes previos al despliegue | Completado (cerrado por el propietario, 29-11-2026): auditoría final aprobada; admin (pestañas y selectores con totales, índice «#», 50 por página, «Nosotros» editable, regla de eliminación «sin ventas»); store (navegación, home y carrusel con los más pedidos y ofertas reales de la API); inventario real y datos demo cargados solo en desarrollo. API 481 pruebas. Siguiente: L19A y L19 en una sesión nueva; detalle en §10 | `fix/feat(pulido)` · 28/29-11-2026 · rama `feat/api` |
-| L19A | A + B | base de datos de la entrega | Replanteado (29-11-2026, decisión del propietario): la primera publicación usa **la BD de desarrollo tal como está** (inventario real, datos demo, usuarios y configuración) para presentar y entregar; se traslada a Railway con `pnpm db:respaldar` + `scripts/restaurar.sh` (incluye `_prisma_migrations`), **sin** ejecutar el seed. Después se cambiará a una BD vacía para operar desde cero: ahí se retoma el importador formal del catálogo y el seed de producción sin catálogo demo (detalle en §10) | |
-| L19 | A + B | despliegue final | Pendiente | |
+| L19A | A + B | despliegue de la entrega (BD demo) | En progreso (29-11-2026): se despliega **la BD de desarrollo tal como está** (inventario real, datos demo, usuarios y configuración), trasladada a Railway con `pnpm db:respaldar` + `pnpm db:restaurar` (incluye `_prisma_migrations`), **sin** ejecutar el seed. API con `api/railway.json` (migraciones antes de arrancar y healthcheck) | |
+| L19B | A + B | operación real con base vacía | Pendiente: BD vacía con importador formal del catálogo y seed de producción sin catálogo demo, Open Graph completo, división del bundle del admin y tag `v2.1-produccion` (detalle en §7 y §10) | |
 
 Estados posibles: Pendiente · En progreso · Completado · Bloqueado · Contingencia.
 
