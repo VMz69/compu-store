@@ -36,7 +36,8 @@ const desdeOferta = (o: OfferCampaign, porId: Map<number, Product>, i: number): 
     description: o.description || `Precio especial en ${productos.length} producto(s) seleccionados.`,
     ctaText: unico ? 'Ver producto' : 'Ver productos en oferta',
     ctaTo: unico ? `/product/${unico.id}` : '/offers',
-    imageUrl: imagen(productos[0]),
+    // Como en las categorías: el primer producto de la oferta que tenga foto.
+    imageUrl: imagen(productos.find((p) => p.imageUrl !== SIN_IMAGEN) ?? productos[0]),
     ...ESTILOS[i % ESTILOS.length]!,
   }
 }
