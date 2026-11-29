@@ -24,11 +24,11 @@ interface ListToolbarProps {
   /** Id de trazabilidad de la barra (ej. "sales.toolbar"). */
   traceId: string
   /**
-   * Variante de dos filas (Productos): arriba el buscador expandido con filtros, auxiliar y acción;
-   * abajo las áreas a todo el ancho (el `SegmentedTabs` recibe `w-full justify-center-safe`).
-   * Útil cuando hay muchas áreas (una por categoría) y no caben junto a los filtros.
+   * Variante de buscador expandido (Productos): una línea con el buscador ocupando el espacio libre y,
+   * a su derecha, filtros, auxiliar y acción (bajo `@2xl` el buscador toma su propia fila). Si hay áreas,
+   * van en una segunda fila a todo el ancho.
    */
-  tabsRow?: boolean
+  expandedSearch?: boolean
 }
 
 /**
@@ -45,7 +45,7 @@ interface ListToolbarProps {
  * en filas de ancho completo —áreas y filtros (los filtros se reparten el ancho) y, debajo,
  * buscador a todo el ancho con el auxiliar y la acción—; desde `@4xl`, una sola fila.
  */
-export function ListToolbar({ back, context, tabs, filters, aside, search, action, traceId, tabsRow = false }: ListToolbarProps) {
+export function ListToolbar({ back, context, tabs, filters, aside, search, action, traceId, expandedSearch = false }: ListToolbarProps) {
   return (
     <div
       className="@container px-3 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2"
@@ -68,7 +68,7 @@ export function ListToolbar({ back, context, tabs, filters, aside, search, actio
           )}
         </div>
       )}
-      {tabsRow ? (
+      {expandedSearch ? (
         <>
           <div className="basis-full flex flex-wrap items-center justify-end gap-2 min-w-0">
             <div className="basis-full @2xl:basis-0 grow min-w-0">{search}</div>
