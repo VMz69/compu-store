@@ -22,8 +22,11 @@ const ESTILOS = [
   { badgeColor: 'bg-emerald-400 text-emerald-950', gradient: 'from-indigo-950 via-brand-navy to-brand-hover' },
 ]
 
-/** Foto del producto (como antes); si aún no tiene, la imagen genérica del store, la misma de las tarjetas. */
-const imagen = (producto: Product | undefined) => producto?.imageUrl ?? SIN_IMAGEN
+/**
+ * Foto real del producto o '' si aún no tiene: la imagen genérica («Sin imagen») a sangre se vería mal
+ * en el carrusel, así que el componente muestra el ícono de la diapositiva en su lugar.
+ */
+const imagen = (producto: Product | undefined) => (producto && producto.imageUrl !== SIN_IMAGEN ? producto.imageUrl : '')
 
 const desdeOferta = (o: OfferCampaign, porId: Map<number, Product>, i: number): Promotion => {
   const productos = o.productIds.map((id) => porId.get(id)).filter((p): p is Product => Boolean(p))
@@ -37,7 +40,8 @@ const desdeOferta = (o: OfferCampaign, porId: Map<number, Product>, i: number): 
     ctaText: unico ? 'Ver producto' : 'Ver productos en oferta',
     ctaTo: unico ? `/product/${unico.id}` : '/offers',
     // Como en las categorías: el primer producto de la oferta que tenga foto.
-    imageUrl: imagen(productos.find((p) => p.imageUrl !== SIN_IMAGEN) ?? productos[0]),
+    imageUrl: imagen(productos.find((p) => p.imageUrl !== SIN_IMAGEN)),
+    icon: 'fa-solid fa-tags',
     ...ESTILOS[i % ESTILOS.length]!,
   }
 }
@@ -53,7 +57,8 @@ const desdeCategoria = (c: CategoryWithCount, catalogo: Product[], i: number): P
     description: c.description,
     ctaText: 'Ver categoría',
     ctaTo: `/category/${c.slug}`,
-    imageUrl: imagen(propios.find((p) => p.imageUrl !== SIN_IMAGEN) ?? propios[0]),
+    imageUrl: imagen(propios.find((p) => p.imageUrl !== SIN_IMAGEN)),
+    icon: c.icon,
     ...ESTILOS[i % ESTILOS.length]!,
   }
 }

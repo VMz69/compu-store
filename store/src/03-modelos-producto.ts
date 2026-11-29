@@ -73,7 +73,10 @@ export interface Promotion {
   /** Destino del botón principal (producto, `/offers` o categoría). */
   ctaTo: string
   badgeColor: string
+  /** Foto real del producto; vacío si aún no tiene (el carrusel muestra `icon` en su lugar). */
   imageUrl: string
+  /** Ícono decorativo cuando no hay foto (categoría u oferta). */
+  icon: string
   gradient: string
 }
 
