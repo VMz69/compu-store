@@ -129,3 +129,26 @@
     opacity 0.2s ease,
     width 0.2s ease;
 }
+
+/*
+ * Índice visual de filas de `DataTable` (pulido previo a L19): columna «#» generada por CSS
+ * (`tr::before` como celda), sin tocar los componentes de fila. Solo es un indicador visual:
+ * no forma parte de los datos. El inicio llega por `counter-reset` (paginación: `rangeStart`).
+ */
+@utility tabla-numerada {
+  & > tr {
+    counter-increment: fila;
+  }
+  & > tr::before {
+    content: counter(fila);
+    display: table-cell;
+    vertical-align: middle;
+    text-align: right;
+    width: 2rem;
+    padding-left: 0.75rem;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-slate-400);
+  }
+}

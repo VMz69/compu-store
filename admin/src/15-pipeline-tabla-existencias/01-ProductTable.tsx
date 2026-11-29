@@ -19,11 +19,13 @@ const HEADERS: TableHeader[] = [
 interface ProductTableProps {
   items: Product[]
   actions: ProductActions
+  /** Número de la primera fila de la página (índice visual «#»). */
+  numberFrom?: number
 }
 
-export function ProductTable({ items, actions }: ProductTableProps) {
+export function ProductTable({ items, actions, numberFrom }: ProductTableProps) {
   return (
-    <DataTable headers={HEADERS} {...t('catalog.table')}>
+    <DataTable headers={HEADERS} numberFrom={numberFrom} {...t('catalog.table')}>
       {items.map((product) => (
         <ProductTableRow key={product.id} product={product} actions={actions} />
       ))}

@@ -11,11 +11,16 @@ import { QUOTES_MODALS } from '../50-pipeline-documento-cotizacion/04-modals'
 import { useQuotesStore } from '../51-pipeline-persistencia-cotizaciones/00-director-persistencia-cotizaciones'
 import type { Quote, QuoteStatus, QuoteStoredStatus } from '../51-pipeline-persistencia-cotizaciones/03-types'
 
-export const QUOTE_PAGE_SIZES = [10, 25, 50]
+export const QUOTE_PAGE_SIZES = [10, 25, 50, 75, 100]
 
-const STATUS_OPTIONS = [
-  { value: 'all', label: 'Todos los estados' },
-  ...(Object.keys(QUOTE_STATUS_META) as QuoteStatus[]).map((s) => ({ value: s, label: QUOTE_STATUS_META[s].label })),
+/** Pestañas de estado (estado efectivo: «vencida» y «convertida» se derivan al leer). */
+const STATUS_TABS: { id: 'all' | QuoteStatus; label: string }[] = [
+  { id: 'all', label: 'Todas' },
+  { id: 'emitida', label: 'Emitidas' },
+  { id: 'aceptada', label: 'Aceptadas' },
+  { id: 'rechazada', label: 'Rechazadas' },
+  { id: 'vencida', label: 'Vencidas' },
+  { id: 'convertida', label: 'Convertidas' },
 ]
 
 const DENIED = 'No tienes permiso para gestionar cotizaciones'
@@ -44,6 +49,16 @@ export function useQuotes() {
     [quotes, search, status, orderOf],
   )
   const { pageItems, pagination } = usePagination(rows, { pageSizeOptions: QUOTE_PAGE_SIZES, resetKey: `${search}|${status}` })
+
+  /** Total por estado efectivo, sin depender del buscador (como en Ofertas). */
+  const statusTabs = useMemo(() => {
+    const counts = new Map<QuoteStatus, number>()
+    for (const quote of quotes) {
+      const st = effectiveStatus(quote, orderOf(quote.id))
+      counts.set(st, (counts.get(st) ?? 0) + 1)
+    }
+    return STATUS_TABS.map((tab) => ({ ...tab, count: tab.id === 'all' ? quotes.length : (counts.get(tab.id) ?? 0) }))
+  }, [quotes, orderOf])
 
   const changeStatus = (quote: Quote, next: QuoteStoredStatus) => {
     if (!ensurePermission('canManageQuotes', DENIED)) return
@@ -90,10 +105,12 @@ export function useQuotes() {
     filters: {
       search,
       status,
-      statusOptions: STATUS_OPTIONS,
+      statusTabs,
+      /** Ubicación en la barra («Cotizaciones › Emitidas»). */
+      areaLabel: STATUS_TABS.find((tab) => tab.id === status)?.label ?? 'Todas',
       onSearch: (e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value),
       clearSearch: () => setSearch(''),
-      onStatus: (e: ChangeEvent<HTMLSelectElement>) => setStatusFilter(e.target.value as 'all' | QuoteStatus),
+      onStatus: (id: 'all' | QuoteStatus) => setStatusFilter(id),
     },
     openNew: () => navigate('/cotizaciones/nueva'),
     openPreview: (quote: Quote) => openModal(QUOTES_MODALS.preview, quote.id),

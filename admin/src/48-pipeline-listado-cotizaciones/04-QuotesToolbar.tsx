@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ListToolbar, LiveSearch, Select } from '@/00-director-interfaz'
+import { ListToolbar, LiveSearch, SegmentedTabs } from '@/00-director-interfaz'
 import { tracer } from '@/00-trazabilidad'
 import type { QuotesApi } from './02-useQuotes'
 
@@ -10,13 +10,23 @@ interface QuotesToolbarProps {
   newButton: ReactNode
 }
 
-/** Barra estándar de listados: buscador · estado ··· "Nueva cotización". */
+/** Barra estándar de listados: estados (pestañas con total) ··· buscador · "Nueva cotización". */
 export function QuotesToolbar({ api, newButton }: QuotesToolbarProps) {
   const { filters } = api
 
   return (
     <ListToolbar
       traceId="quotes.toolbar"
+      context={['Cotizaciones', filters.areaLabel]}
+      tabs={
+        <SegmentedTabs
+          items={filters.statusTabs}
+          value={filters.status}
+          onChange={filters.onStatus}
+          aria-label="Filtrar cotizaciones por estado"
+          traceId="quotes.toolbar.status"
+        />
+      }
       search={
         <LiveSearch
           value={filters.search}
@@ -28,7 +38,6 @@ export function QuotesToolbar({ api, newButton }: QuotesToolbarProps) {
           {...t('quotes.toolbar.search')}
         />
       }
-      filters={<Select tone="filter" options={filters.statusOptions} value={filters.status} onChange={filters.onStatus} aria-label="Filtrar por estado" {...t('quotes.toolbar.status')} />}
       action={newButton}
     />
   )

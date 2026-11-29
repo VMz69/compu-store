@@ -1,10 +1,16 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { clampPage, getPageCount, getPageRange, type PageToken } from '@/70-pipeline-orden-paginacion/05-pagination'
 
+/**
+ * Tamaño de página inicial del sistema (pulido previo a L19): 50 si la vista lo ofrece; si no, su
+ * primera opción. Los datos ya están en el navegador: el tamaño solo cambia cuántas filas se dibujan.
+ */
+export const DEFAULT_PAGE_SIZE = 50
+
 export interface UsePaginationOptions {
   /** Tamaños ofrecidos en el selector "Por página" (ej. [8, 12, 24]). */
   pageSizeOptions: number[]
-  /** Tamaño inicial. Por defecto, la primera opción. */
+  /** Tamaño inicial. Por defecto, `DEFAULT_PAGE_SIZE` (50) si está entre las opciones; si no, la primera. */
   initialPageSize?: number
   /**
    * Clave que, al cambiar, devuelve la paginación a la página 1.
@@ -59,7 +65,7 @@ export interface PaginationState {
  * // <OrdersTable orders={pageItems} />  <Pagination pagination={pagination} idPrefix="sales" />
  */
 export function usePagination<T>(items: T[], options: UsePaginationOptions) {
-  const { pageSizeOptions, initialPageSize = pageSizeOptions[0], resetKey = '' } = options
+  const { pageSizeOptions, initialPageSize = pageSizeOptions.includes(DEFAULT_PAGE_SIZE) ? DEFAULT_PAGE_SIZE : pageSizeOptions[0], resetKey = '' } = options
 
   // `key` registra el resetKey vigente cuando se eligió la página.
   const [state, setState] = useState({ page: 1, pageSize: initialPageSize, key: resetKey })
