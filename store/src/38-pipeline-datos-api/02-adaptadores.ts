@@ -182,7 +182,6 @@ export const aIdentidad = (i: IdentidadApi): StoreConfig => {
     values: i.valores,
     socials: {
       facebook: i.redes.facebook ?? '',
-      instagram: i.redes.instagram ?? '',
       tiktok: i.redes.tiktok ?? '',
       whatsapp: i.redes.whatsapp ?? `https://wa.me/${i.whatsapp}`,
     },

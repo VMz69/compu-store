@@ -19,7 +19,7 @@ export interface StoreConfig {
   mission: string
   vision: string
   values: string[]
-  socials: { facebook: string; instagram: string; tiktok: string; whatsapp: string }
+  socials: { facebook: string; tiktok: string; whatsapp: string }
   currency: { code: string; symbol: string; locale: string }
 }
 
@@ -39,7 +39,7 @@ export const STORE_CONFIG: StoreConfig = {
   mission: '',
   vision: '',
   values: [],
-  socials: { facebook: '', instagram: '', tiktok: '', whatsapp: '' },
+  socials: { facebook: '', tiktok: '', whatsapp: '' },
   currency: { code: '', symbol: '', locale: '' },
 }
 

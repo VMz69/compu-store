@@ -5,7 +5,6 @@ const SOURCE = 'src/36-pipeline-pie-tienda/03-redes-sociales.tsx'
 
 const SOCIALS = [
   { label: 'Facebook', icon: 'fa-brands fa-facebook-f', href: STORE_CONFIG.socials.facebook },
-  { label: 'Instagram', icon: 'fa-brands fa-instagram', href: STORE_CONFIG.socials.instagram },
   { label: 'TikTok', icon: 'fa-brands fa-tiktok', href: STORE_CONFIG.socials.tiktok },
   { label: 'WhatsApp', icon: 'fa-brands fa-whatsapp', href: STORE_CONFIG.socials.whatsapp },
 ]

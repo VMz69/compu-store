@@ -39,6 +39,25 @@ export const Footer = () => (
           &copy; 2026 {STORE_CONFIG.name}. Todos los derechos reservados. {getStoreCityName()},{' '}
           {STORE_CONFIG.country}.
         </p>
+        <p
+          className="text-center"
+          {...uiMeta({
+            id: 'layout.footer.credits',
+            component: 'Footer',
+            source: SOURCE,
+          })}
+        >
+          Developed by{' '}
+          <a
+            href="https://github.com/VMz69"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-slate-400 underline decoration-transparent decoration-2 underline-offset-4 transition-all duration-200 hover:text-brand-300 hover:decoration-brand-400 hover:drop-shadow-[0_0_6px_rgba(59,130,246,0.6)]"
+          >
+            VMz
+          </a>{' '}
+          &amp; Dev Team
+        </p>
       </div>
     </div>
   </footer>

@@ -223,7 +223,6 @@ const CONFIGURACION = {
   valores: ['Garantía Real y Transparencia', 'Asesoría Técnica Personalizada', 'Precios Justos en USD', 'Compromiso con el Cliente'],
   redes: {
     facebook: 'https://facebook.com',
-    instagram: 'https://instagram.com',
     tiktok: 'https://tiktok.com',
     whatsapp: 'https://wa.me/50370388225',
   },
