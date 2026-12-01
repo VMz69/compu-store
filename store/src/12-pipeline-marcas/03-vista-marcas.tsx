@@ -30,7 +30,7 @@ export const BrandsView = () => {
       </PageBanner>
 
       <div
-        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-4"
         {...uiMeta({ id: 'marcas.grid', component: 'BrandsView', source: SOURCE })}
       >
         {brands.map((brand) => (

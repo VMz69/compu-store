@@ -53,7 +53,7 @@ export const RelatedList = ({
       <ProductGrid
         products={products}
         traceId="producto.relacionados.grid"
-        gridClassName="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 opacity-95 hover:opacity-100 transition-opacity"
+        gridClassName="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 opacity-95 hover:opacity-100 transition-opacity"
       />
     </div>
   )

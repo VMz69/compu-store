@@ -11,7 +11,7 @@ import { uiMeta } from '@/04-trazabilidad-ui'
 const SOURCE = 'src/27-pipeline-inicio/04-vista-inicio.tsx'
 /** Las vitrinas de portada muestran 4 productos: se fijan en 4 columnas para no dejar huecos. */
 /** 4 productos: 2×2 y 4×1 (a 3 columnas quedaba uno suelto). */
-const SHOWCASE_GRID = 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6'
+const SHOWCASE_GRID = 'grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4'
 
 export const Home = () => {
   const { topCategories, topBrands, featuredProducts, dealProducts } = useHomeData()
