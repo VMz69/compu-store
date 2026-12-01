@@ -1,6 +1,39 @@
 # API de CompuStore SV
 
-Express 5 + TypeScript + Prisma 7 (adaptador MariaDB) + MariaDB 11.8. Arquitectura FLOA + VSA (ver `docs/00-manual-implementacion.md`).
+API REST de la tienda (`store/`) y del panel administrativo (`admin/`). Express 5 + TypeScript 6 + Prisma 7 (adaptador MariaDB) + MariaDB 11.8, con validación Zod, Firebase Admin y Cloudinary. Arquitectura FLOA + VSA (ver [`docs/00-manual-implementacion.md`](../docs/00-manual-implementacion.md)).
+
+**Producción:** Railway, en `https://<dominio>.up.railway.app/api/v1`.
+
+- Prefijo `/api/v1`. `/admin/*` exige token de Firebase y permiso; `/tienda/*` es público y de solo lectura, salvo validar el carrito y enviar reseñas.
+- Respuestas `{ data, meta? }` y errores `{ error: { code, message, details? } }`.
+- Dinero como string decimal (`DECIMAL(12,2)`) y fechas en UTC. Precios, descuentos y totales siempre se calculan en el servidor.
+
+## Estructura
+
+```text
+api/
+├── prisma/        schema.prisma · migrations/ · seed.ts
+├── scripts/       respaldo.sh · restaurar.sh · vinculación de usuarios
+├── tests/         Vitest + Supertest (BD compustore_test)
+├── railway.json   despliegue en Railway
+└── src/
+    ├── 00-main.ts · 01-app.ts · 02-env.ts
+    ├── 03-pipeline-conexiones/    Prisma, Firebase, Cloudinary
+    ├── 04-pipeline-http/          autenticación, validación, errores
+    ├── 05-pipeline-acceso/        sesión, usuarios, roles y permisos
+    ├── 06-pipeline-catalogo/      categorías, marcas, productos e imágenes
+    ├── 07-pipeline-inventario/    existencias, ajustes y métricas
+    ├── 08-pipeline-tienda/        identidad pública, carrito y ajustes
+    ├── 09-pipeline-clientes/
+    ├── 10-pipeline-ofertas/
+    ├── 11-pipeline-pedidos/       pedidos, reservas, estados y canales de venta
+    ├── 12-pipeline-facturacion/   documentos, correlativos y anulación
+    ├── 13-pipeline-cotizaciones/
+    ├── 14-pipeline-resenas/
+    └── 15-pipeline-reportes/
+```
+
+Cada dominio sigue `routes → schema (Zod) → service → repository (Prisma)` y expone su API en `00-director-*`; entre dominios no hay imports internos ni ciclos (`madge`).
 
 ## Requisitos
 - Node 26 LTS y pnpm 12.
@@ -17,6 +50,21 @@ GRANT ALL PRIVILEGES ON compustore_test.* TO 'compustore'@'localhost';
 GRANT ALL PRIVILEGES ON compustore_shadow.* TO 'compustore'@'localhost';
 ```
 Después, copia `.env.example` a `.env` (bases `compustore` y `compustore_shadow`) y a `.env.test` (base `compustore_test`). Ninguno de los dos se sube a git.
+
+## Variables de entorno
+
+| Variable | Uso |
+|---|---|
+| `NODE_ENV` | `development` · `test` · `production` |
+| `PORT` | puerto HTTP (3000 por defecto; en Railway lo inyecta la plataforma) |
+| `DATABASE_URL` | `mysql://usuario:contraseña@host:3306/compustore` |
+| `SHADOW_DATABASE_URL` | solo desarrollo: base `compustore_shadow` para `prisma migrate dev` |
+| `CORS_ORIGINS` | orígenes permitidos separados por coma (las URLs de la tienda y del panel). Vacío bloquea a los navegadores |
+| `FIREBASE_PROJECT_ID` · `FIREBASE_CLIENT_EMAIL` · `FIREBASE_PRIVATE_KEY` | cuenta de servicio de Firebase (ver "Firebase y acceso") |
+| `FIREBASE_WEB_API_KEY` | opcional: envío de correos de restablecimiento de contraseña |
+| `CLOUDINARY_CLOUD_NAME` · `CLOUDINARY_API_KEY` · `CLOUDINARY_API_SECRET` | almacenamiento de imágenes (ver "Productos e imágenes") |
+
+`pnpm dev` y `pnpm start` se niegan a arrancar si falta una variable obligatoria (se nombra la variable, nunca el valor). Seed, respaldo y pruebas no necesitan Firebase ni Cloudinary.
 
 ## Comandos
 | Comando | Qué hace |
@@ -156,17 +204,40 @@ Bajo `/api/v1/admin`. El servidor fija precios (precio efectivo de L12) y calcul
 | `GET/POST /canales-venta` · `PATCH/DELETE /canales-venta/:id` | 409 al eliminar un canal con pedidos |
 | `GET /estados-pedido` · `PUT /estados-pedido/:estado` | nombre visible y descripción de cada estado |
 
-## Despliegue en Railway (L19 «Despliegue final»; L08 solo como contingencia — decisión D-02)
-1. **Base de datos:** nuevo servicio desde la imagen Docker `mariadb:11.8`.
+## Otros recursos del panel
+Todos bajo `/api/v1/admin`, con permiso por vista o acción. El detalle de cada contrato está en las pruebas (`tests/`) y en el manual (§5 y §10).
+
+| Dominio | Rutas | Notas |
+|---|---|---|
+| Categorías y marcas | `GET/POST /categorias` · `GET/PATCH/DELETE /categorias/:slug` · `GET/POST /marcas` · `GET/PATCH/DELETE /marcas/:slug` · `PATCH /marcas/:slug/activa` | eliminar una categoría con productos → 409 |
+| Inventario | `GET /inventario/metricas` · `POST /productos/:id/ajustes` · `PUT /productos/:id/existencias` | todo movimiento registra quién, por qué y cuándo; el stock nunca es negativo |
+| Reservas | `POST /pedidos/:id/reserva` | aparta stock (`disponible = físico − reservado`); el servidor vence las reservas |
+| Clientes | `GET/POST /clientes` · `GET/PATCH/DELETE /clientes/:id` | eliminación lógica si tienen historial |
+| Ofertas | `GET/POST /ofertas` · `GET/PATCH/DELETE /ofertas/:id` · `PATCH /ofertas/:id/pausa` | definen el precio efectivo que usan tienda, carrito, pedidos y documentos |
+| Facturación | `GET/POST /facturas` · `GET /facturas/:id` · `POST /facturas/:id/anulacion` | correlativos sin huecos ni duplicados; los documentos son inmutables y se corrigen por anulación |
+| Cotizaciones | `GET/POST /cotizaciones` · `GET/DELETE /cotizaciones/:id` · `PATCH /cotizaciones/:id/estado` | la conversión genera un pedido válido |
+| Reseñas | `GET /resenas` · `POST /resenas/aprobacion` · `PATCH /resenas/:id/estado` · `DELETE /resenas/:id` | la tienda solo muestra las aprobadas |
+| Reportes | `GET /reportes/tablero` · `GET /reportes/clientes` | métricas del tablero y de clientes |
+| Ajustes | `GET/PUT /ajustes/identidad` | identidad pública y emisor; WhatsApp y su enlace los deriva el servidor |
+
+Públicos, además de los de "Tienda pública": `GET /tienda/ofertas`, `GET /tienda/productos/:id/resenas` y `POST /tienda/productos/:id/resenas` (con límite de tasa y antispam).
+
+## Despliegue en Railway
+Desplegado en Railway con dos servicios del mismo proyecto. Los frontends se publican en Vercel (ver sus README).
+
+1. **Base de datos:** servicio desde la imagen Docker `mariadb:11.8`.
    - Volumen montado en `/var/lib/mysql`.
-   - Variables: `MARIADB_ROOT_PASSWORD`, `MARIADB_DATABASE=compustore`, `MARIADB_USER=compustore` y `MARIADB_PASSWORD`, todas generadas en Railway.
-2. **API:** nuevo servicio desde este repositorio, con *Root Directory* `/api`.
-   - Build: `pnpm install && pnpm build`. Start: `pnpm start`.
+   - Variables: `MARIADB_ROOT_PASSWORD`, `MARIADB_DATABASE=compustore`, `MARIADB_USER=compustore` y `MARIADB_PASSWORD`, generadas en Railway.
+   - `MARIADB_PUBLIC_URL` permite conectarse desde fuera (respaldos, Prisma Studio). Tiene la contraseña: nunca se copia al repositorio.
+2. **API:** servicio desde este repositorio, con *Root Directory* `/api`. [`railway.json`](./railway.json) define:
+   - *Pre-deploy*: `pnpm db:desplegar` (aplica las migraciones pendientes antes de cada versión).
+   - *Start*: `pnpm start`; health check en `/api/v1/health`; reinicio automático si falla (hasta 5 intentos).
    - Variables:
      - `NODE_ENV=production`
-     - `DATABASE_URL=mysql://compustore:<MARIADB_PASSWORD>@<host-privado-mariadb>:3306/compustore`, usando las referencias de variables de Railway y la red privada.
-     - `CORS_ORIGINS` (las URLs de Vercel cuando existan).
-     - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` y `FIREBASE_PRIVATE_KEY` (ver "Firebase y acceso").
+     - `DATABASE_URL`: la URL **privada** de MariaDB (red interna de Railway), con las referencias de variables del servicio de base de datos.
+     - `CORS_ORIGINS`: las URLs de la tienda y del panel en Vercel, separadas por coma.
+     - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` y `FIREBASE_WEB_API_KEY` (ver "Firebase y acceso").
+     - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` (ver "Productos e imágenes").
    - `PORT` lo inyecta Railway.
-   - Health check: `/api/v1/health`.
 3. Verifica con `curl https://<dominio>.up.railway.app/api/v1/health` (respuesta esperada: 200).
+4. **Respaldo:** `DATABASE_URL='<MARIADB_PUBLIC_URL>' pnpm db:respaldar` desde `api/` guarda una copia local de producción.

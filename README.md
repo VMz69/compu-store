@@ -1,83 +1,90 @@
 # CompuStore SV
 
-Proyecto de comercio electrónico para CompuStore SV, tienda de computadoras y accesorios ubicada en Cojutepeque, El Salvador. El repositorio reúne la vitrina pública, un prototipo de administración de inventario y una carpeta preparada para una futura API.
+Plataforma de comercio electrónico con panel administrativo para **CompuStore SV**, tienda de computadoras y accesorios en Cojutepeque, Cuscatlán, El Salvador.
 
-## Aplicaciones
+El repositorio reúne tres aplicaciones conectadas a una misma base de datos:
 
-| Carpeta | Propósito | Estado actual |
+| Carpeta | Aplicación | Producción |
 | --- | --- | --- |
-| [`store/`](store/) | Tienda pública: catálogo, búsqueda, productos, carrito, favoritos, ofertas y contacto. | Frontend funcional con datos locales; el pedido se coordina por WhatsApp. |
-| [`admin/`](admin/) | Back office: inventario, pedidos, facturación, clientes, cotizaciones, ofertas y ajustes con roles. | Prototipo funcional con datos de ejemplo; no está conectado a la tienda ni a un backend. |
-| [`api/`](api/) | Espacio para el futuro servidor. | Aún no contiene implementación ni comandos de desarrollo o ejecución. |
+| [`store/`](store/) | **Tienda pública (Front Office):** catálogo, búsqueda, ofertas, detalle con reseñas, favoritos, carrito y pedido por WhatsApp. | [compu-store.vercel.app](https://compu-store.vercel.app) |
+| [`admin/`](admin/) | **Panel administrativo (Back Office):** inventario, pedidos y reservas, facturación, clientes, cotizaciones, ofertas, reseñas, reportes, usuarios con roles y ajustes de la tienda. | [compustore-admin1.vercel.app](https://compustore-admin1.vercel.app) |
+| [`api/`](api/) | **API REST:** reglas de negocio, permisos, existencias, precios y totales calculados en el servidor. | Railway (`/api/v1`) |
 
-No hay un workspace ni scripts en la raíz: cada frontend tiene su propio `package.json`, archivo de bloqueo y ciclo de instalación. La carpeta `api` tampoco es necesaria para ejecutar las aplicaciones actuales.
+## Estado
+
+- **63 funcionalidades implementadas** de las 64 inventariadas. La 44 (mantenimiento desde la interfaz) quedó fuera de alcance por decisión; los respaldos se hacen con los scripts de `api/`.
+- **Versiones estables:** `v1.0-fase-a` (Fase A) y `v2.0-fase-b` (Fase A + B).
+- **Desplegado** con la base de datos de demostración: API y MariaDB en Railway; tienda y panel en Vercel.
+- **Pendiente (L19B):** operación real con base vacía e importador formal del catálogo. El detalle está en el [manual de implementación](docs/00-manual-implementacion.md) (§7, §9 y §10).
 
 ## Tecnologías
 
-- **Tienda:** React 19, TypeScript, Vite 8, React Router 7, Zustand 5 y Tailwind CSS 4.
-- **Administración:** React 19, TypeScript 7 (TS 6 para ESLint), Vite 8, React Router 7, Zustand 5, Tailwind CSS 4 y jsPDF.
-- **API:** sin stack de servidor implementado todavía.
+| Capa | Tecnología |
+| --- | --- |
+| Tienda | React 19 · TypeScript 6 · Vite 8 · React Router 7 (HashRouter) · Zustand 5 · Tailwind CSS 4 |
+| Panel | React 19 · TypeScript 7 (TS 6 para ESLint) · Vite 8 · React Router 7 · Zustand 5 · Tailwind CSS 4 · Firebase Auth · jsPDF |
+| API | Node 26 · Express 5 · TypeScript 6 · Prisma 7 (adaptador MariaDB) · Zod 4 · Firebase Admin · Cloudinary · Helmet |
+| Base de datos | MariaDB 11.8 |
+| Pruebas | Vitest + Supertest (API) · `node --test` (trazabilidad de los frontends) |
+| Despliegue | Railway (API + MariaDB) · Vercel (tienda y panel) |
 
-Se requiere Node.js compatible con Vite 8 y pnpm. La configuración de `api/package.json` declara pnpm `12.16.1` como versión del gestor.
+Gestor de paquetes: **pnpm 12**. No hay workspace en la raíz: cada aplicación tiene su propio `package.json`, archivo de bloqueo e instalación.
 
-## Inicio rápido
+## Arquitectura
 
-Ejecuta cada aplicación desde su propia carpeta. En dos terminales, por ejemplo:
+- **Frontends — FLOA:** procesos de negocio en carpetas planas numeradas `NN-pipeline-*` directamente bajo `src/`. Cada pipeline expone su API pública en `00-director-*` y los demás solo importan desde ahí. Los componentes `.tsx` no superan 150 líneas (ESLint).
+- **API — FLOA + VSA:** un pipeline por dominio (`06-pipeline-catalogo`, `11-pipeline-pedidos`…) con el patrón `routes → schema (Zod) → service → repository (Prisma)`. Entre dominios solo se usa el director y `madge` verifica que no haya ciclos.
+- **Datos:** dinero en `DECIMAL(12,2)` (string decimal en JSON) y fechas en UTC. Precios, descuentos y totales siempre se recalculan en el servidor.
+- **Seguridad:** Firebase identifica al usuario, MariaDB guarda sus permisos y la API los impone. `/api/v1/admin/*` exige token y permiso; `/api/v1/tienda/*` es público y de solo lectura, salvo validar el carrito y enviar reseñas.
+- **Trazabilidad UI:** los frontends marcan sus elementos con `data-ui-*` en desarrollo. En producción se desactiva con `VITE_UI_TRACEABILITY=false`.
 
-```bash
-cd store
-pnpm install
-pnpm dev
-```
+## Inicio rápido (local)
 
-```bash
-cd admin
-pnpm install
-pnpm dev
-```
+Requisitos: Node 26, pnpm 12 y MariaDB 11.8.
 
-Vite muestra en la terminal la URL local de cada aplicación. Si ambas se inician simultáneamente, Vite puede asignar un puerto alternativo a la segunda.
+1. **API.** Prepara las bases de datos y el `.env` como indica [`api/README.md`](api/README.md), y luego:
+   ```bash
+   cd api
+   pnpm install
+   pnpm db:desplegar   # aplica las migraciones
+   pnpm db:sembrar     # datos iniciales
+   pnpm dev            # http://localhost:3000/api/v1
+   ```
+2. **Tienda.** Copia `store/.env.example` a `store/.env` y ejecuta:
+   ```bash
+   cd store
+   pnpm install
+   pnpm dev            # http://localhost:5173
+   ```
+3. **Panel.** Copia `admin/.env.example` a `admin/.env`, completa las variables de Firebase y ejecuta:
+   ```bash
+   cd admin
+   pnpm install
+   pnpm dev            # http://localhost:5174
+   ```
 
-## Comandos disponibles
+Para entrar al panel, la cuenta de Firebase debe estar vinculada a un usuario de la base de datos (`pnpm usuarios:vincular`, ver [`api/README.md`](api/README.md)). Ningún `.env` se sube al repositorio.
 
-Tanto `store` como `admin` ofrecen los siguientes scripts, que se ejecutan dentro de la carpeta correspondiente:
+## Comandos
 
-```bash
-pnpm dev       # iniciar Vite en modo desarrollo
-pnpm build     # comprobar TypeScript y generar dist/
-pnpm lint      # ejecutar ESLint
-pnpm preview   # servir localmente el build de dist/
-```
+| Aplicación | Comandos |
+| --- | --- |
+| `api/` | `pnpm dev` · `pnpm build` · `pnpm start` · `pnpm test` · `pnpm check` (typecheck + lint + pruebas + ciclos) · `pnpm db:*` |
+| `store/` y `admin/` | `pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm preview` |
 
-## Funcionalidad de la tienda
+## Documentación
 
-- Navegación por inicio, categorías, marcas, ofertas, búsqueda y detalle de producto.
-- Carrito y favoritos con estado persistido en el navegador.
-- Tema claro/oscuro, con preferencia inicial del sistema.
-- Información de la tienda y formulario de contacto.
-- Preparación de pedidos y consultas mediante enlaces de WhatsApp; no se procesa el pago en el sitio.
+| Documento | Contenido |
+| --- | --- |
+| [`docs/00-manual-implementacion.md`](docs/00-manual-implementacion.md) | Manual rector: alcance, reglas, topología, lotes, registro de avance y bitácora de decisiones. |
+| [`docs/entregables-academicos/`](docs/entregables-academicos/) | Entregables formales del proyecto: documento de la Fase III, manual de usuario y manual del programador (PDF). |
+| [`docs/fase-0/`](docs/fase-0/) · [`docs/fase-1/`](docs/fase-1/) | Inventario inicial de funcionalidades, matriz de integración, propuesta de alcance y contratos de la API. |
+| [`api/README.md`](api/README.md) | Instalación, variables, base de datos, respaldos, endpoints y despliegue de la API. |
+| [`store/README.md`](store/README.md) · [`admin/README.md`](admin/README.md) | Instalación, variables, estructura y despliegue de cada frontend. |
+| `CLAUDE.md` | Instrucciones de trabajo para el asistente de desarrollo. |
 
-Ambas aplicaciones usan datos estáticos tipados en `features/<dominio>/mocks/` y la configuración del negocio en `shared/config/store.config.ts`.
+## Créditos
 
-## Estructura principal
+Proyecto desarrollado por el **Equipo de trabajo número 8** para la asignatura **Administración de Proyectos (ADP)** de la Universidad Don Bosco, Facultad de Educación a Distancia.
 
-Los dos frontends comparten la misma arquitectura DOMA por features:
-
-```text
-<app>/src/
-  app/              Ensamblaje: router, layout, guards, configuración de navegación
-  features/<x>/     Dominio: index.ts (API pública), types, store, hooks, lib, mocks, components, pages
-  shared/           Sin lógica de negocio: ui, hooks, store, lib, config (y types en store)
-  ui-traceability/  Metadatos de trazabilidad (data-ui-*)
-```
-
-- **store:** `catalog`, `cart`, `search`, `home`, `info`.
-- **admin:** `access`, `catalog`, `sales`, `billing`, `customers`, `quotes`, `promotions`, `interactions`, `dashboard`, `settings`.
-
-Dependencias permitidas: `app → features → shared`; entre features solo vía `index.ts` y sin ciclos.
-
-La arquitectura de cada frontend está en [`store/arch-fronOffice.md`](store/arch-fronOffice.md) y [`admin/arch-backOffice.md`](admin/arch-backOffice.md); las reglas de desarrollo, en los respectivos `agent-rules.md`. El diagnóstico técnico y las limitaciones conocidas están en [`store/DIAGNOSTICO.md`](store/DIAGNOSTICO.md).
-
-## Estado y alcance
-
-El panel no modifica actualmente el catálogo que muestra la tienda: ambas aplicaciones usan sus propios datos de ejemplo. La carpeta `api` solo incluye metadatos de paquete y configuración TypeScript; no ofrece endpoints ni un script de prueba útil. Para convertir el prototipo en un sistema integrado, falta implementar el backend y conectar tanto la tienda como el panel a una fuente de datos común.
+Developed by [VMz](https://github.com/VMz69) & Dev Team.
