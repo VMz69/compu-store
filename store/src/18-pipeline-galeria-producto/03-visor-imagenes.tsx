@@ -25,6 +25,15 @@ export const ProductLightbox = ({ productName, gallery }: ProductLightboxProps) 
       className="fixed inset-0 z-[70] flex flex-col bg-brand-midnight/95 backdrop-blur-sm animate-fade-in"
       {...uiMeta({ id: 'producto.detalle.lightbox', component: 'ProductLightbox', source: SOURCE })}
     >
+      {/* Fondo ambiental: la foto activa, desenfocada y tenue, tiñe el visor con sus colores. */}
+      <img
+        key={`fondo-${gallery.activeImage}`}
+        src={gallery.activeImage}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 w-full h-full object-cover scale-110 blur-3xl opacity-30 pointer-events-none select-none animate-fade-in"
+      />
+
       <div
         className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3 text-white"
         onClick={(event) => event.stopPropagation()}

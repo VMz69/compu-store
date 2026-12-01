@@ -3,10 +3,9 @@ import { uiMeta } from '@/04-trazabilidad-ui'
 const SOURCE = 'src/18-pipeline-galeria-producto/02-miniaturas.tsx'
 
 const THUMB_BASE =
-  'relative shrink-0 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-800/60 p-1.5 flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900'
-const THUMB_ACTIVE = 'border-2 border-brand shadow-brand-glow'
-const THUMB_IDLE =
-  'border border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100 hover:border-brand-300'
+  'relative shrink-0 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-800/60 border-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900'
+const THUMB_ACTIVE = 'border-brand shadow-brand-glow'
+const THUMB_IDLE = 'border-transparent opacity-70 hover:opacity-100 hover:border-brand-300'
 
 interface ProductGalleryThumbsProps {
   images: string[]
@@ -54,8 +53,15 @@ export const ProductGalleryThumbs = ({
           <img
             src={image}
             alt=""
+            aria-hidden="true"
             loading="lazy"
-            className="max-h-full max-w-full object-contain rounded-lg"
+            className="absolute inset-0 w-full h-full object-cover scale-125 blur-md opacity-70 pointer-events-none select-none"
+          />
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-contain"
           />
         </button>
       )
