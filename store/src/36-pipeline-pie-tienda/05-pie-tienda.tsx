@@ -4,6 +4,7 @@ import { FooterSocial } from './03-redes-sociales'
 import { FooterStoreInfo } from './04-informacion-pie'
 import { STORE_CONFIG, getStoreCityName } from '@/01-pipeline-identidad-tienda/00-director-identidad-tienda'
 import { uiMeta } from '@/04-trazabilidad-ui'
+import marcaVmz from '@/00-recursos-estaticos/11-marca-vmz.png'
 
 const SOURCE = 'src/36-pipeline-pie-tienda/05-pie-tienda.tsx'
 
@@ -58,6 +59,27 @@ export const Footer = () => (
           </a>{' '}
           &amp; Dev Team
         </p>
+        <a
+          href="https://github.com/VMz69"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="VMz en GitHub"
+          className="group/marca block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+          {...uiMeta({
+            id: 'layout.footer.marca',
+            component: 'Footer',
+            source: SOURCE,
+          })}
+        >
+          <img
+            src={marcaVmz}
+            alt=""
+            loading="lazy"
+            width={40}
+            height={40}
+            className="h-10 w-10 opacity-50 grayscale transition-all duration-300 group-hover/marca:opacity-100 group-hover/marca:grayscale-0 group-focus-visible/marca:opacity-100 group-focus-visible/marca:grayscale-0"
+          />
+        </a>
       </div>
     </div>
   </footer>

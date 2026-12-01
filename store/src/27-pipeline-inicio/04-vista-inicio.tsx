@@ -72,7 +72,7 @@ export const Home = () => {
           traceId="home.featured.heading"
           action={
             <Link
-              to="/category/computadoras"
+              to="/categories"
               className="text-xs font-bold text-brand hover:underline"
               {...uiMeta({ id: 'home.featured.all', component: 'Home', source: SOURCE })}
             >

@@ -31,10 +31,28 @@ export const Header = () => {
       className="max-w-app mx-auto px-4 sm:px-6 lg:px-8 2xl:px-10"
       {...uiMeta({ id: 'layout.header', component: 'Header', source: SOURCE })}
     >
-      <div className="flex justify-between items-center h-16 md:h-20 gap-2 md:gap-4">
+      <div className="flex items-center h-16 md:h-20 gap-2 md:gap-4">
+        {/* -ml-1.5: alinea el ícono (no su caja) con el borde del contenido, como el resto de la página. */}
+        <button
+          type="button"
+          onClick={() => toggleMobileMenu()}
+          title={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-menu"
+          data-overlay-toggle
+          className="-ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none lg:hidden min-[400px]:h-10 min-[400px]:w-10 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          {...uiMeta({
+            id: 'layout.header.mobile-toggle',
+            component: 'Header',
+            source: SOURCE,
+          })}
+        >
+          <i className={`fa-solid ${isMobileMenuOpen ? 'fa-xmark' : 'fa-bars'} text-xl`} />
+        </button>
+
         <Link
           to="/"
-          className="flex min-w-0 flex-1 items-center select-none sm:flex-none"
+          className="flex min-w-0 items-center select-none"
           {...uiMeta({ id: 'layout.header.logo', component: 'Header', source: SOURCE })}
         >
           <Logo
@@ -55,7 +73,7 @@ export const Header = () => {
           onAddToCartSuggestion={(product) => addToCart(product, 1)}
         />
 
-        <div className="flex shrink-0 items-center gap-1 min-[400px]:gap-2 sm:gap-4">
+        <div className="ml-auto flex shrink-0 items-center gap-1 min-[400px]:gap-2 sm:gap-4">
           <ThemeToggle
             isDark={isDark}
             onToggle={toggleDarkMode}
@@ -95,23 +113,6 @@ export const Header = () => {
             subtotal={cartSubtotal}
             active={pathname === '/cart'}
           />
-
-          <button
-            type="button"
-            onClick={() => toggleMobileMenu()}
-            title={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-menu"
-            data-overlay-toggle
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none lg:hidden min-[400px]:h-10 min-[400px]:w-10 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-            {...uiMeta({
-              id: 'layout.header.mobile-toggle',
-              component: 'Header',
-              source: SOURCE,
-            })}
-          >
-            <i className={`fa-solid ${isMobileMenuOpen ? 'fa-xmark' : 'fa-bars'} text-xl`} />
-          </button>
         </div>
       </div>
 
